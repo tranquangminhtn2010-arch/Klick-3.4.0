@@ -20,6 +20,7 @@ import android.graphics.Bitmap
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import com.buzbuz.smartautoclicker.R
+import com.buzbuz.smartautoclicker.core.base.AppAccessSession
 import com.buzbuz.smartautoclicker.scenarios.list.model.ScenarioListUiState
 import com.buzbuz.smartautoclicker.core.base.extensions.setLeftCompoundDrawable
 import com.buzbuz.smartautoclicker.core.domain.model.condition.ImageCondition
@@ -43,7 +44,13 @@ class EmptyScenarioHolder(
         )
 
         buttonStart.setOnClickListener { startScenarioListener(scenarioItem) }
-        buttonDelete.setOnClickListener { deleteScenarioListener(scenarioItem) }
+        if (AppAccessSession.isAdmin()) {
+            buttonDelete.visibility = View.VISIBLE
+            buttonDelete.setOnClickListener { deleteScenarioListener(scenarioItem) }
+        } else {
+            buttonDelete.visibility = View.GONE
+            buttonDelete.setOnClickListener(null)
+        }
     }
 }
 
@@ -59,6 +66,19 @@ class DumbScenarioViewHolder(
 
     fun onBind(scenarioItem: ScenarioListUiState.Item.ScenarioItem.Valid.Dumb) = viewBinding.apply {
         scenarioName.text = scenarioItem.displayName
+
+        if (!AppAccessSession.isAdmin()) {
+            buttonExpandCollapse.visibility = View.GONE
+            buttonExport.visibility = View.GONE
+            buttonCopy.visibility = View.GONE
+            buttonDelete.visibility = View.GONE
+            topDivider.visibility = View.GONE
+            scenarioDetails.visibility = View.GONE
+            root.setOnClickListener { startScenarioListener(scenarioItem) }
+            return@apply
+        }
+        buttonCopy.visibility = View.VISIBLE
+        buttonDelete.visibility = View.VISIBLE
 
         if (scenarioItem.showExportCheckbox) {
             buttonExpandCollapse.visibility = View.INVISIBLE
@@ -117,6 +137,19 @@ class SmartScenarioViewHolder(
 
     fun onBind(scenarioItem: ScenarioListUiState.Item.ScenarioItem.Valid.Smart) = viewBinding.apply {
         scenarioName.text = scenarioItem.displayName
+
+        if (!AppAccessSession.isAdmin()) {
+            buttonExpandCollapse.visibility = View.GONE
+            buttonExport.visibility = View.GONE
+            buttonCopy.visibility = View.GONE
+            buttonDelete.visibility = View.GONE
+            topDivider.visibility = View.GONE
+            scenarioDetails.visibility = View.GONE
+            root.setOnClickListener { startScenarioListener(scenarioItem) }
+            return@apply
+        }
+        buttonCopy.visibility = View.VISIBLE
+        buttonDelete.visibility = View.VISIBLE
 
         if (scenarioItem.showExportCheckbox) {
             buttonExpandCollapse.visibility = View.INVISIBLE

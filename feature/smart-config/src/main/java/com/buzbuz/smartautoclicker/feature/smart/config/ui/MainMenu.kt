@@ -27,6 +27,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 
+import com.buzbuz.smartautoclicker.core.base.AppAccessSession
 import com.buzbuz.smartautoclicker.core.base.isStopScenarioKey
 import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
 import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager.Companion.showAsOverlay
@@ -105,6 +106,9 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
 
         // Ensure the debug view state is correct
         viewBinding.layoutDebug.visibility = View.GONE
+        if (!AppAccessSession.isAdmin()) {
+            setMenuItemVisibility(viewBinding.btnClickList, false)
+        }
         setOverlayViewVisibility(false)
 
         lifecycleScope.launch {
@@ -171,7 +175,7 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
     override fun onMenuItemClicked(viewId: Int) {
         when (viewId) {
             R.id.btn_play -> onPlayPauseClicked()
-            R.id.btn_click_list -> onConfigureClicked()
+            R.id.btn_click_list -> if (AppAccessSession.isAdmin()) onConfigureClicked()
             R.id.btn_stop -> onStopClicked()
         }
     }
@@ -233,7 +237,7 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
                 } else {
                     animateLayoutChanges {
                         setMenuItemVisibility(viewBinding.btnStop, true)
-                        setMenuItemVisibility(viewBinding.btnClickList, true)
+                        setMenuItemVisibility(viewBinding.btnClickList, AppAccessSession.isAdmin())
                         playPauseButtonController.toState1(true)
                     }
                 }

@@ -25,6 +25,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 
 import com.buzbuz.smartautoclicker.core.base.identifier.Identifier
+import com.buzbuz.smartautoclicker.core.base.AppAccessSession
 import com.buzbuz.smartautoclicker.core.base.isStopScenarioKey
 import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
 import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager.Companion.showAsOverlay
@@ -63,6 +64,10 @@ class DumbMainMenu(
 
     override fun onCreate() {
         super.onCreate()
+        if (!AppAccessSession.isAdmin()) {
+            setMenuItemVisibility(viewBinding.btnShowActions, false)
+            setMenuItemVisibility(viewBinding.btnActionList, false)
+        }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -142,8 +147,8 @@ class DumbMainMenu(
             } else {
                 animateLayoutChanges {
                     setMenuItemVisibility(viewBinding.btnStop, true)
-                    setMenuItemVisibility(viewBinding.btnShowActions, true)
-                    setMenuItemVisibility(viewBinding.btnActionList, true)
+                    setMenuItemVisibility(viewBinding.btnShowActions, AppAccessSession.isAdmin())
+                    setMenuItemVisibility(viewBinding.btnActionList, AppAccessSession.isAdmin())
                     playPauseButtonController.toState1(true)
                 }
             }
@@ -154,8 +159,8 @@ class DumbMainMenu(
         when (viewId) {
             R.id.btn_play -> onPlayPauseClicked()
             R.id.btn_stop -> onStopClicked()
-            R.id.btn_show_actions -> onShowBriefClicked()
-            R.id.btn_action_list -> onDumbScenarioConfigClicked()
+            R.id.btn_show_actions -> if (AppAccessSession.isAdmin()) onShowBriefClicked()
+            R.id.btn_action_list -> if (AppAccessSession.isAdmin()) onDumbScenarioConfigClicked()
         }
     }
 

@@ -17,7 +17,10 @@
 package com.buzbuz.smartautoclicker.scenarios.list
 
 import android.content.DialogInterface
+import android.content.Context
 import android.content.Intent
+import android.graphics.Point
+import android.os.Build
 import android.graphics.Rect
 import android.os.Bundle
 import android.util.Log
@@ -37,6 +40,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 
 import com.buzbuz.smartautoclicker.R
+import com.buzbuz.smartautoclicker.core.base.AppAccessSession
 import com.buzbuz.smartautoclicker.core.base.extensions.applySafeContentInsets
 import com.buzbuz.smartautoclicker.databinding.FragmentScenariosBinding
 import com.buzbuz.smartautoclicker.feature.backup.ui.BackupDialogFragment
@@ -94,7 +98,9 @@ class ScenarioListFragment : Fragment() {
             deleteScenarioListener = ::onDeleteClicked,
             exportClickListener = ::onExportClicked,
             copyClickedListener = ::showCopyScenarioDialog,
-            expandCollapseListener = scenarioListViewModel::expandCollapseItem,
+            expandCollapseListener = { item ->
+                if (AppAccessSession.isAdmin()) scenarioListViewModel.expandCollapseItem(item)
+            },
             onSortTypeClicked = scenarioListViewModel::updateSortType,
             onSmartChipClicked = scenarioListViewModel::updateSmartVisible,
             onDumbChipClicked = scenarioListViewModel::updateDumbVisible,
@@ -129,11 +135,49 @@ class ScenarioListFragment : Fragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { scenarioListViewModel.uiState.collect(::updateUiState) }
                 launch { scenarioListViewModel.needsConditionMigration.collect(::onConditionMigrationRequired) }
+                launch {
+                    scenarioListViewModel.isImportingBundledTool.collect {
+                        updateScenarioList(scenarioListViewModel.uiState.value)
+                    }
+                }
+            }
+        }
+
+        if (AppAccessSession.isUnlocked()) {
+            onAccessModeUnlocked()
+        }
+    }
+
+    fun onAccessModeUnlocked() {
+        if (!isAdded) return
+        scenarioListViewModel.ensureBundledToolImported(getRealScreenSize())
+        applyGuestMenuRestrictions()
+        updateScenarioList(scenarioListViewModel.uiState.value)
+        scenariosAdapter.notifyDataSetChanged()
+    }
+
+    private fun getRealScreenSize(): Point {
+        val wm = requireContext().getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val bounds = wm.maximumWindowMetrics.bounds
+            Point(bounds.width(), bounds.height())
+        } else {
+            @Suppress("DEPRECATION")
+            Point().apply { wm.defaultDisplay.getRealSize(this) }
+        }
+    }
+
+    private fun applyGuestMenuRestrictions() {
+        if (!AppAccessSession.isAdmin()) {
+            val menu = viewBinding.topAppBar.menu
+            for (i in 0 until menu.size()) {
+                menu.getItem(i).isVisible = false
             }
         }
     }
 
     private fun onMenuItemSelected(item: MenuItem): Boolean {
+        if (!AppAccessSession.isAdmin()) return false
         val uiState = scenarioListViewModel.uiState.value ?: return false
 
         when (item.itemId) {
@@ -169,6 +213,10 @@ class ScenarioListFragment : Fragment() {
      * @param menuState the new ui state for the menu.
      */
     private fun updateMenu(menuState: ScenarioListUiState.Menu) {
+        if (!AppAccessSession.isAdmin()) {
+            applyGuestMenuRestrictions()
+            return
+        }
         viewBinding.topAppBar.menu.apply {
             findItem(R.id.action_select_all)?.bind(menuState.selectAllItemState)
             findItem(R.id.action_cancel)?.bind(menuState.cancelItemState)
@@ -207,23 +255,52 @@ class ScenarioListFragment : Fragment() {
      * Observer upon the list of click scenarios.
      * Will update the list/empty view according to the current click scenarios
      */
-    private fun updateScenarioList(uiState: ScenarioListUiState) {
+    private fun updateScenarioList(uiState: ScenarioListUiState?) {
+        if (!AppAccessSession.isUnlocked()) {
+            viewBinding.apply {
+                loading.visibility = View.GONE
+                list.visibility = View.GONE
+                add.visibility = View.GONE
+                layoutEmpty.visibility = View.GONE
+            }
+            return
+        }
+
+        if (scenarioListViewModel.isImportingBundledTool.value) {
+            viewBinding.apply {
+                loading.visibility = View.VISIBLE
+                list.visibility = View.GONE
+                add.visibility = View.GONE
+                layoutEmpty.visibility = View.GONE
+            }
+            return
+        }
+
+        uiState ?: return
+        val isAdmin = AppAccessSession.isAdmin()
+        val displayContent = if (isAdmin) {
+            uiState.listContent
+        } else {
+            uiState.listContent.filterIsInstance<ScenarioListUiState.Item.ScenarioItem>()
+        }
+
         viewBinding.apply {
             loading.visibility = View.GONE
-            if (uiState.listContent.isEmpty() && uiState.type == ScenarioListUiState.Type.SELECTION) {
+            if (displayContent.isEmpty() && uiState.type == ScenarioListUiState.Type.SELECTION) {
                 list.visibility = View.GONE
                 add.visibility = View.GONE
                 layoutEmpty.visibility = View.VISIBLE
+                emptyCreateButton.visibility = if (isAdmin) View.VISIBLE else View.GONE
             } else {
                 list.visibility = View.VISIBLE
                 add.visibility =
-                    if (uiState.type == ScenarioListUiState.Type.SELECTION) View.VISIBLE
+                    if (isAdmin && uiState.type == ScenarioListUiState.Type.SELECTION) View.VISIBLE
                     else View.GONE
                 layoutEmpty.visibility = View.GONE
             }
         }
 
-        scenariosAdapter.submitList(uiState.listContent)
+        scenariosAdapter.submitList(displayContent)
     }
 
     private fun onConditionMigrationRequired(isRequired: Boolean) {
@@ -272,6 +349,7 @@ class ScenarioListFragment : Fragment() {
      * @param item the scenario clicked.
      */
     private fun onExportClicked(item: ScenarioListUiState.Item) {
+        if (!AppAccessSession.isAdmin()) return
         scenarioListViewModel.toggleScenarioSelectionForBackup(item)
     }
 
@@ -280,6 +358,7 @@ class ScenarioListFragment : Fragment() {
      * Create and show the [dialog]. Upon Ok press, creates the scenario.
      */
     private fun onCreateClicked() {
+        if (!AppAccessSession.isAdmin()) return
         ScenarioCreationDialog()
             .show(requireActivity().supportFragmentManager, ScenarioCreationDialog.FRAGMENT_TAG)
     }
@@ -291,6 +370,7 @@ class ScenarioListFragment : Fragment() {
      * @param item the scenario to delete.
      */
     private fun onDeleteClicked(item: ScenarioListUiState.Item.ScenarioItem) {
+        if (!AppAccessSession.isAdmin()) return
         showDialog(MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.dialog_title_delete_scenario)
             .setMessage(resources.getString(R.string.message_delete_scenario, item.displayName))
@@ -321,6 +401,7 @@ class ScenarioListFragment : Fragment() {
     }
 
     private fun showCopyScenarioDialog(scenarioItem: ScenarioListUiState.Item.ScenarioItem.Valid) {
+        if (!AppAccessSession.isAdmin()) return
         ScenarioCopyDialog
             .newInstance(
                 scenarioId = scenarioItem.getScenarioId(),

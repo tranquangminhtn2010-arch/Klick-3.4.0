@@ -16,7 +16,17 @@
  */
 package com.buzbuz.smartautoclicker.scenarios.list
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Point
+import android.net.Uri
+import com.buzbuz.smartautoclicker.core.base.AppAccessSession
+import com.buzbuz.smartautoclicker.feature.backup.domain.Backup
+import com.buzbuz.smartautoclicker.feature.backup.domain.BackupRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.first
+import java.io.File
+import java.security.MessageDigest
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.buzbuz.smartautoclicker.core.bitmaps.BitmapRepository
@@ -52,12 +62,56 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ScenarioListViewModel @Inject constructor(
+    @ApplicationContext private val appContext: Context,
+    private val backupRepository: BackupRepository,
     private val filteredScenarioListUseCase: FilteredScenarioListUseCase,
     private val sortConfigRepository: ScenarioSortConfigRepository,
     private val bitmapRepository: BitmapRepository,
     private val smartRepository: IRepository,
     private val dumbRepository: IDumbRepository,
 ) : ViewModel() {
+
+    val isImportingBundledTool = MutableStateFlow(false)
+    private var bundledImportChecked = false
+
+    fun ensureBundledToolImported(screenSize: Point) {
+        if (bundledImportChecked) return
+        bundledImportChecked = true
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val assetBytes = try {
+                appContext.assets.open("bundled_tool.zip").use { it.readBytes() }
+            } catch (_: Exception) {
+                return@launch
+            }
+            if (assetBytes.isEmpty()) return@launch
+
+            val hash = MessageDigest.getInstance("SHA-256")
+                .digest(assetBytes)
+                .joinToString("") { "%02x".format(it) }
+            if (AppAccessSession.getImportedBundledHash(appContext) == hash) {
+                return@launch
+            }
+
+            isImportingBundledTool.value = true
+            val tempZip = File(appContext.cacheDir, "bundled_tool.zip")
+            try {
+                tempZip.writeBytes(assetBytes)
+                val result = backupRepository
+                    .restoreScenarioBackup(Uri.fromFile(tempZip), screenSize)
+                    .first { it is Backup.Completed || it is Backup.Error }
+                if (result is Backup.Completed && result.successCount > 0) {
+                    AppAccessSession.setImportedBundledHash(appContext, hash)
+                    refreshScenarioList()
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("ScenarioListViewModel", "Failed to import bundled tool", e)
+            } finally {
+                tempZip.delete()
+                isImportingBundledTool.value = false
+            }
+        }
+    }
 
     /** Current state type of the ui. */
     private val uiStateType = MutableStateFlow(ScenarioListUiState.Type.SELECTION)

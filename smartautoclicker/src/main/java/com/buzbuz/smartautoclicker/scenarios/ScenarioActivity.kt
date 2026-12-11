@@ -32,6 +32,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.buzbuz.smartautoclicker.R
 import com.buzbuz.smartautoclicker.scenarios.list.ScenarioListFragment
 import com.buzbuz.smartautoclicker.scenarios.list.model.ScenarioListUiState
+import com.buzbuz.smartautoclicker.core.base.AppAccessSession
 import com.buzbuz.smartautoclicker.core.base.extensions.delayDrawUntil
 import com.buzbuz.smartautoclicker.core.display.recorder.showMediaProjectionWarning
 import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
@@ -59,9 +60,14 @@ class ScenarioActivity : AppCompatActivity(), ScenarioListFragment.Listener {
     /** Scenario clicked by the user. */
     private var requestedItem: ScenarioListUiState.Item.ScenarioItem? = null
 
+    private var accessGateDialog: AccessGateDialog? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) {
+            AppAccessSession.lock()
+        }
         setContentView(R.layout.activity_scenario)
 
         scenarioViewModel.stopScenario()
@@ -86,6 +92,25 @@ class ScenarioActivity : AppCompatActivity(), ScenarioListFragment.Listener {
     override fun onResume() {
         super.onResume()
         scenarioViewModel.refreshPurchaseState()
+        ensureAccessGateShown()
+    }
+
+    override fun onDestroy() {
+        accessGateDialog?.dismiss()
+        super.onDestroy()
+    }
+
+    private fun ensureAccessGateShown() {
+        if (AppAccessSession.isUnlocked()) return
+        if (accessGateDialog == null) {
+            accessGateDialog = AccessGateDialog(this) {
+                accessGateDialog = null
+                supportFragmentManager.fragments
+                    .filterIsInstance<ScenarioListFragment>()
+                    .forEach { it.onAccessModeUnlocked() }
+            }
+        }
+        accessGateDialog?.show()
     }
 
     override fun startScenario(item: ScenarioListUiState.Item.ScenarioItem) {
