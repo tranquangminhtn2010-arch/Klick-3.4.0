@@ -56,6 +56,98 @@
         <item name="clickOffsetStyle">@style/AppTheme.Widget.ClickOffset</item>
 
         <item name="android:windowLightStatusBar">true</item>
+
+        <!-- Thick, clear font everywhere (Inter, Medium weight as regular text). -->
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="textAppearanceDisplayLarge">@style/AppTheme.Text.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/AppTheme.Text.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/AppTheme.Text.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/AppTheme.Text.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/AppTheme.Text.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/AppTheme.Text.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/AppTheme.Text.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/AppTheme.Text.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/AppTheme.Text.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/AppTheme.Text.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/AppTheme.Text.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/AppTheme.Text.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/AppTheme.Text.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/AppTheme.Text.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/AppTheme.Text.LabelSmall</item>
+    </style>
+
+    <!-- Text appearances: Material 3 sizes, Inter font. Headlines and titles are bold, the rest Medium weight. -->
+    <style name="AppTheme.Text.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AppTheme.Text.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AppTheme.Text.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AppTheme.Text.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AppTheme.Text.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AppTheme.Text.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AppTheme.Text.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AppTheme.Text.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AppTheme.Text.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AppTheme.Text.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+    </style>
+    <style name="AppTheme.Text.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+    </style>
+    <style name="AppTheme.Text.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+    </style>
+    <style name="AppTheme.Text.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AppTheme.Text.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AppTheme.Text.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/app_font</item>
+        <item name="fontFamily">@font/app_font</item>
     </style>
 
 </resources>

@@ -16,14 +16,22 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <color name="primary">#4CAF50</color>
-    <color name="accent">#448AFF</color>
+    <!-- VAN TU DLS brand palette: blue to violet, shared by the app icon, the UI and the floating bar. -->
+    <color name="primary">#4F46E5</color>
+    <color name="accent">#8B5CF6</color>
+    <color name="brandBlue">#3B82F6</color>
+    <color name="brandViolet">#7C3AED</color>
+    <color name="brandNight">#1B1747</color>
+    <color name="brandNightLight">#2B2470</color>
 
     <color name="textTitle">#FFFFFF</color>
-    <color name="textHint">#88FFFFFF</color>
-    <color name="listBackground">#EAEAEA</color>
+    <color name="textHint">#AAFFFFFF</color>
+    <color name="listBackground">#EEEBFB</color>
 
-    <color name="overlayMenuBackground">#77000000</color>
+    <!-- Opaque enough to stay visible over any game background. -->
+    <color name="overlayMenuBackground">#F21B1747</color>
+    <color name="overlayMenuButtonBackground">#33FFFFFF</color>
+    <color name="overlayMenuButtonRipple">#66FFFFFF</color>
     <color name="overlayMenuButtons">#FFFFFF</color>
     <color name="overlayViewPrimary">#FFFFFF</color>
     <color name="overlayViewAccentPrimary">@color/primary</color>
@@ -35,36 +43,36 @@
     <color name="iconColor">@color/md_theme_light_onPrimaryContainer</color>
 
     <!-- Material 3 Theme colors -->
-    <color name="seed">#006688</color>
-    <color name="md_theme_light_primary">#006688</color>
+    <color name="seed">#5B5BF0</color>
+    <color name="md_theme_light_primary">#4F46E5</color>
     <color name="md_theme_light_onPrimary">#FFFFFF</color>
-    <color name="md_theme_light_primaryContainer">#C2E8FF</color>
-    <color name="md_theme_light_onPrimaryContainer">#001E2B</color>
-    <color name="md_theme_light_secondary">#4E616D</color>
+    <color name="md_theme_light_primaryContainer">#E1DFFF</color>
+    <color name="md_theme_light_onPrimaryContainer">#0A0561</color>
+    <color name="md_theme_light_secondary">#6B58D6</color>
     <color name="md_theme_light_onSecondary">#FFFFFF</color>
-    <color name="md_theme_light_secondaryContainer">#D1E5F3</color>
-    <color name="md_theme_light_onSecondaryContainer">#091E28</color>
-    <color name="md_theme_light_tertiary">#5F5A7D</color>
+    <color name="md_theme_light_secondaryContainer">#E8DEFF</color>
+    <color name="md_theme_light_onSecondaryContainer">#220A66</color>
+    <color name="md_theme_light_tertiary">#2F6FE0</color>
     <color name="md_theme_light_onTertiary">#FFFFFF</color>
-    <color name="md_theme_light_tertiaryContainer">#E5DEFF</color>
-    <color name="md_theme_light_onTertiaryContainer">#1C1736</color>
+    <color name="md_theme_light_tertiaryContainer">#D8E2FF</color>
+    <color name="md_theme_light_onTertiaryContainer">#001A41</color>
     <color name="md_theme_light_error">#BA1A1A</color>
     <color name="md_theme_light_errorContainer">#FFDAD6</color>
     <color name="md_theme_light_onError">#FFFFFF</color>
     <color name="md_theme_light_onErrorContainer">#410002</color>
-    <color name="md_theme_light_background">#FBFCFE</color>
-    <color name="md_theme_light_onBackground">#191C1E</color>
-    <color name="md_theme_light_surface">#FBFCFE</color>
-    <color name="md_theme_light_onSurface">#191C1E</color>
-    <color name="md_theme_light_surfaceVariant">#DCE3E9</color>
-    <color name="md_theme_light_onSurfaceVariant">#40484D</color>
-    <color name="md_theme_light_outline">#71787D</color>
-    <color name="md_theme_light_inverseOnSurface">#F0F1F3</color>
-    <color name="md_theme_light_inverseSurface">#2E3133</color>
-    <color name="md_theme_light_inversePrimary">#75D1FF</color>
+    <color name="md_theme_light_background">#FBF9FF</color>
+    <color name="md_theme_light_onBackground">#1B1B22</color>
+    <color name="md_theme_light_surface">#FBF9FF</color>
+    <color name="md_theme_light_onSurface">#1B1B22</color>
+    <color name="md_theme_light_surfaceVariant">#E5E1EF</color>
+    <color name="md_theme_light_onSurfaceVariant">#47464F</color>
+    <color name="md_theme_light_outline">#777680</color>
+    <color name="md_theme_light_inverseOnSurface">#F3EFF8</color>
+    <color name="md_theme_light_inverseSurface">#303037</color>
+    <color name="md_theme_light_inversePrimary">#C0C1FF</color>
     <color name="md_theme_light_shadow">#000000</color>
-    <color name="md_theme_light_surfaceTint">#006688</color>
-    <color name="md_theme_light_outlineVariant">#C0C7CD</color>
+    <color name="md_theme_light_surfaceTint">#4F46E5</color>
+    <color name="md_theme_light_outlineVariant">#C8C5D1</color>
     <color name="md_theme_light_scrim">#000000</color>
     <color name="md_theme_dark_primary">#75D1FF</color>
     <color name="md_theme_dark_onPrimary">#003548</color>
