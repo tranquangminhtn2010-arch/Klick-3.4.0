@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/primary"/>
-    <foreground android:drawable="@drawable/ic_smart_auto_clicker_foreground"/>
-    <monochrome android:drawable="@drawable/ic_smart_auto_clicker_monochrome"/>
+    <background android:drawable="@drawable/ic_smart_auto_clicker_background"/>
+    <foreground android:drawable="@drawable/ic_van_tu_dls_foreground"/>
+    <monochrome android:drawable="@drawable/ic_van_tu_dls_monochrome"/>
 </adaptive-icon>
