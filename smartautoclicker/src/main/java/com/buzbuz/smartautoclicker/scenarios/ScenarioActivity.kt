@@ -143,7 +143,7 @@ class ScenarioActivity : AppCompatActivity(), ScenarioListFragment.Listener {
                 is DumbScenario -> startDumbScenario(scenario)
                 is Scenario -> projectionActivityResult.showMediaProjectionWarning(
                     context = this,
-                    forceEntireScreen = scenarioViewModel.isEntireScreenCaptureForced(),
+               forceEntireScreen = true,
                     onError = { showUnsupportedDeviceDialog() },
                 )
             }
