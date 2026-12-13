@@ -107,7 +107,7 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
         // Ensure the debug view state is correct
         viewBinding.layoutDebug.visibility = View.GONE
         if (!AppAccessSession.isAdmin()) {
-            setMenuItemVisibility(viewBinding.btnClickList, false)
+        viewBinding.btnClickList.visibility = View.GONE
         }
         setOverlayViewVisibility(false)
 
