@@ -47,52 +47,85 @@ class AccessGateDialog(
         }
 
         val dp = { v: Int -> (v * activity.resources.displayMetrics.density).toInt() }
+        val black = Typeface.create("sans-serif-black", Typeface.NORMAL)
+        val bold = Typeface.create("sans-serif-medium", Typeface.BOLD)
 
         val rootScroll = ScrollView(activity).apply {
             isFillViewport = true
-            setBackgroundColor(Color.parseColor("#F5F5F7"))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.parseColor("#2A0F5E"), Color.parseColor("#0B0620"), Color.parseColor("#170A3A")),
+            )
         }
 
         val outer = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(20), dp(20), dp(20), dp(20))
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(20), dp(36), dp(20), dp(20))
         }
+
+        val logo = TextView(activity).apply {
+            text = "VAN TU\nDLS"
+            gravity = Gravity.CENTER
+            textSize = 22f
+            typeface = black
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#1A0B3D"))
+                setStroke(dp(3), Color.parseColor("#C084FC"))
+            }
+        }
+        outer.addView(logo, LinearLayout.LayoutParams(dp(112), dp(112)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            bottomMargin = dp(14)
+        })
+        val appName = TextView(activity).apply {
+            text = "VAN TU DLS"
+            textSize = 28f
+            typeface = black
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+        }
+        outer.addView(appName, lpMatchWrap(bottom = dp(4)))
+        val tagline = TextView(activity).apply {
+            text = "Nhập key để mở khóa tool"
+            textSize = 14f
+            typeface = bold
+            gravity = Gravity.CENTER
+            setTextColor(Color.parseColor("#C4B5FD"))
+        }
+        outer.addView(tagline, lpMatchWrap(bottom = dp(22)))
 
         val card = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(20), dp(20), dp(20))
+            setPadding(dp(18), dp(18), dp(18), dp(20))
             background = GradientDrawable().apply {
-                setColor(Color.WHITE)
-                cornerRadius = dp(16).toFloat()
+                setColor(Color.parseColor("#2A1A5C"))
+                setStroke(dp(1), Color.parseColor("#66C084FC"))
+                cornerRadius = dp(22).toFloat()
             }
-            elevation = dp(4).toFloat()
         }
-
-        val title = TextView(activity).apply {
-            text = "Chọn chế độ vào app"
-            textSize = 18f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#1D1B20"))
-            gravity = Gravity.CENTER
-        }
-        card.addView(title, lpMatchWrap(bottom = dp(14)))
 
         val modeRow = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
         }
         val btnTabGuest = Button(activity).apply {
-            text = "1. Khách (Key)"
+            text = "Khách · Key"
             isAllCaps = false
+            typeface = black
+            stateListAnimator = null
         }
         val btnTabAdmin = Button(activity).apply {
-            text = "2. Admin"
+            text = "Admin"
             isAllCaps = false
+            typeface = black
+            stateListAnimator = null
         }
-        modeRow.addView(btnTabGuest, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+        modeRow.addView(btnTabGuest, LinearLayout.LayoutParams(0, dp(46), 1f).apply {
             marginEnd = dp(6)
         })
-        modeRow.addView(btnTabAdmin, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+        modeRow.addView(btnTabAdmin, LinearLayout.LayoutParams(0, dp(46), 1f).apply {
             marginStart = dp(6)
         })
         card.addView(modeRow, lpMatchWrap(bottom = dp(16)))
@@ -101,9 +134,10 @@ class AccessGateDialog(
             orientation = LinearLayout.VERTICAL
         }
         val guestHint = TextView(activity).apply {
-            text = "Nhập key kích hoạt để sử dụng tool:"
-            textSize = 14f
-            setTextColor(Color.parseColor("#49454F"))
+            text = "Key kích hoạt"
+            textSize = 13f
+            typeface = bold
+            setTextColor(Color.parseColor("#C4B5FD"))
         }
         val keyInput = EditText(activity).apply {
             hint = "VD: N6SG-R2WJ-5T2F"
@@ -111,14 +145,15 @@ class AccessGateDialog(
             setSingleLine(true)
             setText(AppAccessSession.getSavedGuestKey(activity))
             setSelection(text.length)
-            setTextColor(Color.parseColor("#1D1B20"))
-            setHintTextColor(Color.parseColor("#888888"))
-            setPadding(dp(12), dp(10), dp(12), dp(10))
+            typeface = black
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.parseColor("#7C6BB0"))
+            setPadding(dp(14), dp(12), dp(14), dp(12))
             background = inputBg(activity, dp)
         }
         val guestError = TextView(activity).apply {
             textSize = 13f
-            setTextColor(Color.parseColor("#B3261E"))
+            setTextColor(Color.parseColor("#FF8A9B"))
             visibility = View.GONE
         }
         val progress = ProgressBar(activity).apply {
@@ -127,8 +162,11 @@ class AccessGateDialog(
         val btnGuestConfirm = Button(activity).apply {
             text = "Xác nhận Key & Vào App"
             isAllCaps = false
+            typeface = black
+            textSize = 16f
+            stateListAnimator = null
             setTextColor(Color.WHITE)
-            background = btnBg("#5E35B1", dp)
+            background = gradBtnBg(dp)
         }
         guestPanel.addView(guestHint, lpMatchWrap(bottom = dp(8)))
         guestPanel.addView(keyInput, lpMatchWrap(bottom = dp(8)))
@@ -137,7 +175,7 @@ class AccessGateDialog(
             gravity = Gravity.CENTER_HORIZONTAL
             bottomMargin = dp(8)
         })
-        guestPanel.addView(btnGuestConfirm, lpMatchWrap())
+        guestPanel.addView(btnGuestConfirm, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)))
         card.addView(guestPanel, lpMatchWrap())
 
         val adminPanel = LinearLayout(activity).apply {
@@ -145,39 +183,52 @@ class AccessGateDialog(
             visibility = View.GONE
         }
         val adminHint = TextView(activity).apply {
-            text = "Nhập mật khẩu Admin:"
-            textSize = 14f
-            setTextColor(Color.parseColor("#49454F"))
+            text = "Mật khẩu Admin"
+            textSize = 13f
+            typeface = bold
+            setTextColor(Color.parseColor("#C4B5FD"))
         }
         val passInput = EditText(activity).apply {
             hint = "Mật khẩu Admin"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             setSingleLine(true)
-            setTextColor(Color.parseColor("#1D1B20"))
-            setHintTextColor(Color.parseColor("#888888"))
-            setPadding(dp(12), dp(10), dp(12), dp(10))
+            typeface = black
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.parseColor("#7C6BB0"))
+            setPadding(dp(14), dp(12), dp(14), dp(12))
             background = inputBg(activity, dp)
         }
         val adminError = TextView(activity).apply {
             textSize = 13f
-            setTextColor(Color.parseColor("#B3261E"))
+            setTextColor(Color.parseColor("#FF8A9B"))
             visibility = View.GONE
         }
         val btnAdminConfirm = Button(activity).apply {
             text = "Mở khóa Admin"
             isAllCaps = false
+            typeface = black
+            textSize = 16f
+            stateListAnimator = null
             setTextColor(Color.WHITE)
-            background = btnBg("#1E88E5", dp)
+            background = gradBtnBg(dp)
         }
         adminPanel.addView(adminHint, lpMatchWrap(bottom = dp(8)))
         adminPanel.addView(passInput, lpMatchWrap(bottom = dp(8)))
         adminPanel.addView(adminError, lpMatchWrap(bottom = dp(8)))
-        adminPanel.addView(btnAdminConfirm, lpMatchWrap())
+        adminPanel.addView(btnAdminConfirm, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)))
         card.addView(adminPanel, lpMatchWrap())
 
-        outer.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+        outer.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        val credit = TextView(activity).apply {
+            text = "Phát triển bởi Minh Tran"
+            textSize = 13f
+            typeface = black
             gravity = Gravity.CENTER
-        })
+            setTextColor(Color.parseColor("#A78BFA"))
+        }
+        outer.addView(credit, lpMatchWrap().apply { topMargin = dp(24) })
+
         rootScroll.addView(outer, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         fun selectMode(isAdminMode: Boolean) {
@@ -186,17 +237,10 @@ class AccessGateDialog(
             guestError.visibility = View.GONE
             adminError.visibility = View.GONE
 
-            if (isAdminMode) {
-                btnTabAdmin.background = btnBg("#1E88E5", dp)
-                btnTabAdmin.setTextColor(Color.WHITE)
-                btnTabGuest.background = btnBg("#E0E0E0", dp)
-                btnTabGuest.setTextColor(Color.parseColor("#333333"))
-            } else {
-                btnTabGuest.background = btnBg("#5E35B1", dp)
-                btnTabGuest.setTextColor(Color.WHITE)
-                btnTabAdmin.background = btnBg("#E0E0E0", dp)
-                btnTabAdmin.setTextColor(Color.parseColor("#333333"))
-            }
+            btnTabAdmin.background = if (isAdminMode) gradBtnBg(dp) else tabOffBg(dp)
+            btnTabGuest.background = if (isAdminMode) tabOffBg(dp) else gradBtnBg(dp)
+            btnTabAdmin.setTextColor(if (isAdminMode) Color.WHITE else Color.parseColor("#C4B5FD"))
+            btnTabGuest.setTextColor(if (isAdminMode) Color.parseColor("#C4B5FD") else Color.WHITE)
         }
         selectMode(false)
 
@@ -267,16 +311,24 @@ class AccessGateDialog(
 
     private fun inputBg(context: Context, dp: (Int) -> Int): GradientDrawable {
         return GradientDrawable().apply {
-            setColor(Color.parseColor("#FAFAFA"))
-            setStroke(dp(1), Color.parseColor("#CCCCCC"))
-            cornerRadius = dp(8).toFloat()
+            setColor(Color.parseColor("#120A2E"))
+            setStroke(dp(1), Color.parseColor("#8B5CF6"))
+            cornerRadius = dp(12).toFloat()
         }
     }
 
-    private fun btnBg(hexColor: String, dp: (Int) -> Int): GradientDrawable {
+    private fun gradBtnBg(dp: (Int) -> Int): GradientDrawable {
+        return GradientDrawable(
+            GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(Color.parseColor("#7C3AED"), Color.parseColor("#DB2777")),
+        ).apply { cornerRadius = dp(14).toFloat() }
+    }
+
+    private fun tabOffBg(dp: (Int) -> Int): GradientDrawable {
         return GradientDrawable().apply {
-            setColor(Color.parseColor(hexColor))
-            cornerRadius = dp(10).toFloat()
+            setColor(Color.parseColor("#120A2E"))
+            setStroke(dp(1), Color.parseColor("#4C3B8A"))
+            cornerRadius = dp(14).toFloat()
         }
     }
 }
