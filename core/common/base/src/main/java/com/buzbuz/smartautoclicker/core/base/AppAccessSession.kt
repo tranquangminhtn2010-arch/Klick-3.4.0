@@ -64,7 +64,13 @@ object AppAccessSession {
             .getString(KEY_SAVED_LICENSE, "") ?: ""
     }
 
-    fun getImportedBundledHash(context: Context): String {
+        fun getKeyRemainingMs(context: Context): Long? {
+        if (isAdmin()) return null
+        val expiresMs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getLong(KEY_EXPIRES_AT_MS, 0L)
+        if (expiresMs <= 0L) return null
+        return (expiresMs - System.currentTimeMillis()).coerceAtLeast(0L)
+    }    fun getImportedBundledHash(context: Context): String {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_BUNDLED_HASH, "") ?: ""
     }
