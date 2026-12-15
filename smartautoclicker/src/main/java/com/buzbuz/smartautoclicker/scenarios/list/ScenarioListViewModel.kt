@@ -93,6 +93,12 @@ class ScenarioListViewModel @Inject constructor(
                 return@launch
             }
 
+            // A different tool was imported before: the old tool must disappear, only the new one stays.
+            val hadPreviousBundledTool = AppAccessSession.getImportedBundledHash(appContext).isNotEmpty()
+            val oldScenarioIds = if (hadPreviousBundledTool) {
+                try { smartRepository.scenarios.first().map { it.id } } catch (_: Exception) { emptyList() }
+            } else emptyList()
+
             isImportingBundledTool.value = true
             val tempZip = File(appContext.cacheDir, "bundled_tool.zip")
             try {
@@ -102,6 +108,11 @@ class ScenarioListViewModel @Inject constructor(
                     .first { it is Backup.Completed || it is Backup.Error }
                 if (result is Backup.Completed && result.successCount > 0) {
                     AppAccessSession.setImportedBundledHash(appContext, hash)
+                    oldScenarioIds.forEach { id ->
+                        try { smartRepository.deleteScenario(id) } catch (e: Exception) {
+                            android.util.Log.e("ScenarioListViewModel", "Failed to remove old tool", e)
+                        }
+                    }
                     refreshScenarioList()
                 }
             } catch (e: Exception) {
