@@ -148,8 +148,35 @@ class ScenarioListFragment : Fragment() {
         }
     }
 
+    private val keyTimeTicker = object : Runnable {
+        override fun run() {
+            if (!isAdded || view == null) return
+            updateKeyTimeBanner()
+            viewBinding.keyTimeBanner.postDelayed(this, 30_000L)
+        }
+    }
+
+    /** Shows how long the guest key is still valid. Hidden for admin or when the expiry is unknown. */
+    private fun updateKeyTimeBanner() {
+        val remainingMs = AppAccessSession.getKeyRemainingMs(requireContext())
+        val banner = viewBinding.keyTimeBanner
+        if (!AppAccessSession.isUnlocked() || remainingMs == null) {
+            banner.visibility = View.GONE
+            return
+        }
+        val totalMinutes = remainingMs / 60_000L
+        val days = totalMinutes / (24 * 60)
+        val hours = (totalMinutes / 60) % 24
+        val minutes = totalMinutes % 60
+        banner.text = if (remainingMs == 0L) "Key đã hết hạn"
+        else "Key còn lại: $days ngày $hours giờ $minutes phút"
+        banner.visibility = View.VISIBLE
+    }
+
     fun onAccessModeUnlocked() {
         if (!isAdded) return
+        viewBinding.keyTimeBanner.removeCallbacks(keyTimeTicker)
+        keyTimeTicker.run()
         scenarioListViewModel.ensureBundledToolImported(getRealScreenSize())
         applyGuestMenuRestrictions()
         updateScenarioList(scenarioListViewModel.uiState.value)
