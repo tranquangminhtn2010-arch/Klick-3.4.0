@@ -59,7 +59,11 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.shape.MaterialShapeDrawable
 import dagger.hilt.android.AndroidEntryPoint
 
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+
+import java.util.Calendar
 
 /**
  * Fragment displaying the list of click scenario and the creation dialog.
@@ -136,6 +140,12 @@ class ScenarioListFragment : Fragment() {
                 launch { scenarioListViewModel.uiState.collect(::updateUiState) }
                 launch { scenarioListViewModel.needsConditionMigration.collect(::onConditionMigrationRequired) }
                 launch {
+                    while (isActive) {
+                        updateKeyInfo()
+                        delay(1_000)
+                    }
+                }
+                launch {
                     scenarioListViewModel.isImportingBundledTool.collect {
                         updateScenarioList(scenarioListViewModel.uiState.value)
                     }
@@ -148,35 +158,41 @@ class ScenarioListFragment : Fragment() {
         }
     }
 
-    private val keyTimeTicker = object : Runnable {
-        override fun run() {
-            if (!isAdded || view == null) return
-            updateKeyTimeBanner()
-            viewBinding.keyTimeBanner.postDelayed(this, 30_000L)
-        }
-    }
+    /** Refreshes the clock, the date and the remaining time of the key (called every second). */
+    private fun updateKeyInfo() {
+        if (!isAdded) return
+        val now = System.currentTimeMillis()
+        val calendar = Calendar.getInstance().apply { timeInMillis = now }
+        fun two(value: Int) = value.toString().padStart(2, '0')
 
-    /** Shows how long the guest key is still valid. Hidden for admin or when the expiry is unknown. */
-    private fun updateKeyTimeBanner() {
-        val remainingMs = AppAccessSession.getKeyRemainingMs(requireContext())
-        val banner = viewBinding.keyTimeBanner
-        if (!AppAccessSession.isUnlocked() || remainingMs == null) {
-            banner.visibility = View.GONE
+        val weekDays = arrayOf("Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy")
+        viewBinding.textClock.text = "${two(calendar.get(Calendar.HOUR_OF_DAY))}:${two(calendar.get(Calendar.MINUTE))}:${two(calendar.get(Calendar.SECOND))}"
+        viewBinding.textDate.text = "${weekDays[calendar.get(Calendar.DAY_OF_WEEK) - 1]}, " +
+            "${two(calendar.get(Calendar.DAY_OF_MONTH))}/${two(calendar.get(Calendar.MONTH) + 1)}/${calendar.get(Calendar.YEAR)}"
+
+        if (AppAccessSession.isAdmin()) {
+            viewBinding.textKeyLabel.setText(R.string.key_info_admin_label)
+            viewBinding.textKeyRemaining.setText(R.string.key_info_admin_value)
             return
         }
-        val totalMinutes = remainingMs / 60_000L
-        val days = totalMinutes / (24 * 60)
-        val hours = (totalMinutes / 60) % 24
-        val minutes = totalMinutes % 60
-        banner.text = if (remainingMs == 0L) "Key đã hết hạn"
-        else "Key còn lại: $days ngày $hours giờ $minutes phút"
-        banner.visibility = View.VISIBLE
+
+        viewBinding.textKeyLabel.setText(R.string.key_info_remaining_label)
+        val expiresAtMs = AppAccessSession.getKeyExpiresAtMs(requireContext())
+        when {
+            expiresAtMs <= 0L -> viewBinding.textKeyRemaining.setText(R.string.key_info_unknown)
+            expiresAtMs <= now -> viewBinding.textKeyRemaining.setText(R.string.key_info_expired)
+            else -> {
+                val totalMinutes = (expiresAtMs - now) / 60_000L
+                val days = totalMinutes / 1_440L
+                val hours = (totalMinutes % 1_440L) / 60L
+                val minutes = totalMinutes % 60L
+                viewBinding.textKeyRemaining.text = "${days}n ${hours}g ${minutes}p"
+            }
+        }
     }
 
     fun onAccessModeUnlocked() {
         if (!isAdded) return
-        viewBinding.keyTimeBanner.removeCallbacks(keyTimeTicker)
-        keyTimeTicker.run()
         scenarioListViewModel.ensureBundledToolImported(getRealScreenSize())
         applyGuestMenuRestrictions()
         updateScenarioList(scenarioListViewModel.uiState.value)

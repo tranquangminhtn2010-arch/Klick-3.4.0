@@ -37,22 +37,89 @@
             app:layout_scrollEffect="compress"
             app:title="@string/activity_scenario_title"
             app:menu="@menu/menu_scenario_fragment" />
-        
-        <TextView
-            android:id="@+id/key_time_banner"
+
+        <!-- Date, time and remaining time of the key. -->
+        <LinearLayout
+            android:id="@+id/layout_key_info"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="10dp"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="10dp"
-            android:gravity="center"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
-            android:fontFamily="sans-serif-black"
-            android:background="@drawable/bg_key_time_banner"
-            android:visibility="gone" />
+            android:layout_marginHorizontal="@dimen/margin_horizontal_default"
+            android:layout_marginBottom="@dimen/margin_vertical_default"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="8dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_key_info"
+            app:layout_scrollFlags="scroll|enterAlways">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/text_clock"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/be_vietnam_pro_black"
+                        android:textColor="#FFFFFF"
+                        android:textSize="30sp"
+                        tools:text="17:53:42" />
+
+                    <TextView
+                        android:id="@+id/text_date"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/be_vietnam_pro_bold"
+                        android:textColor="#E9D5FF"
+                        android:textSize="13sp"
+                        tools:text="Chủ nhật, 20/12/2026" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="end">
+
+                    <TextView
+                        android:id="@+id/text_key_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/be_vietnam_pro_bold"
+                        android:text="@string/key_info_remaining_label"
+                        android:textColor="#E9D5FF"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/text_key_remaining"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/be_vietnam_pro_black"
+                        android:textColor="#FFFFFF"
+                        android:textSize="20sp"
+                        tools:text="6n 23g 41p" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:fontFamily="@font/be_vietnam_pro_semibold"
+                android:text="@string/key_info_credit"
+                android:textColor="#D8B4FE"
+                android:textSize="11sp" />
+        </LinearLayout>
 
     </com.google.android.material.appbar.AppBarLayout>
 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Header card of the scenario list: violet to fuchsia gradient. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:startColor="#4C1D95"
+        android:centerColor="#7C3AED"
+        android:endColor="#C026D3"
+        android:type="linear" />
+    <corners android:radius="20dp" />
+</shape>

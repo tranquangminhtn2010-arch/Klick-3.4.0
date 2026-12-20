@@ -32,7 +32,6 @@ import com.buzbuz.smartautoclicker.core.base.isStopScenarioKey
 import com.buzbuz.smartautoclicker.core.common.overlays.base.viewModels
 import com.buzbuz.smartautoclicker.core.common.overlays.manager.OverlayManager.Companion.showAsOverlay
 import com.buzbuz.smartautoclicker.core.common.overlays.menu.OverlayMenu
-import com.buzbuz.smartautoclicker.core.ui.utils.AnimatedStatesImageButtonController
 import com.buzbuz.smartautoclicker.core.ui.utils.getDynamicColorsContext
 import com.buzbuz.smartautoclicker.feature.smart.config.R
 import com.buzbuz.smartautoclicker.feature.smart.config.databinding.OverlayMenuBinding
@@ -75,8 +74,6 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
 
     /** View binding for the content of the overlay. */
     private lateinit var viewBinding: OverlayMenuBinding
-    /** Controls the animations of the play/pause button. */
-    private lateinit var playPauseButtonController: AnimatedStatesImageButtonController
 
     /** The coroutine job for the observable used in debug mode. Null when not in debug mode. */
     private var debugObservableJob: Job? = null
@@ -88,16 +85,7 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
     private var keyDownHandled: Boolean = false
 
     override fun onCreateMenu(layoutInflater: LayoutInflater): ViewGroup {
-        playPauseButtonController = AnimatedStatesImageButtonController(
-            context = context,
-            state1StaticRes = R.drawable.ic_play_arrow,
-            state2StaticRes = R.drawable.ic_pause,
-            state1to2AnimationRes = R.drawable.anim_play_pause,
-            state2to1AnimationRes = R.drawable.anim_pause_play,
-        )
         viewBinding = OverlayMenuBinding.inflate(layoutInflater)
-        playPauseButtonController.attachView(viewBinding.btnPlay)
-
         return viewBinding.root
     }
 
@@ -107,7 +95,8 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
         // Ensure the debug view state is correct
         viewBinding.layoutDebug.visibility = View.GONE
         if (!AppAccessSession.isAdmin()) {
-        viewBinding.btnClickList.visibility = View.GONE
+            viewBinding.btnClickList.visibility = View.GONE
+            viewBinding.btnStop.visibility = View.GONE
         }
         setOverlayViewVisibility(false)
 
@@ -145,10 +134,6 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
         viewModel.stopViewMonitoring()
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        playPauseButtonController.detachView()
-    }
 
     override fun onKeyEvent(keyEvent: KeyEvent): Boolean {
         if (!keyEvent.isStopScenarioKey()) return false
@@ -231,26 +216,27 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
 
         viewBinding.btnPlay.tag = newState
         when (newState) {
+            // Idle = switch OFF (red), Detecting = switch ON (green).
             UiState.Idle -> {
                 if (currentState == null) {
-                    playPauseButtonController.toState1(false)
+                    viewBinding.btnPlay.setImageResource(R.drawable.ic_switch_off)
                 } else {
                     animateLayoutChanges {
-                        setMenuItemVisibility(viewBinding.btnStop, true)
+                        setMenuItemVisibility(viewBinding.btnStop, AppAccessSession.isAdmin())
                         setMenuItemVisibility(viewBinding.btnClickList, AppAccessSession.isAdmin())
-                        playPauseButtonController.toState1(true)
+                        viewBinding.btnPlay.setImageResource(R.drawable.ic_switch_off)
                     }
                 }
             }
 
             UiState.Detecting -> {
                 if (currentState == null) {
-                    playPauseButtonController.toState2(false)
+                    viewBinding.btnPlay.setImageResource(R.drawable.ic_switch_on)
                 } else {
                     animateLayoutChanges {
                         setMenuItemVisibility(viewBinding.btnStop, false)
                         setMenuItemVisibility(viewBinding.btnClickList, false)
-                        playPauseButtonController.toState2(true)
+                        viewBinding.btnPlay.setImageResource(R.drawable.ic_switch_on)
                     }
                 }
             }

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ON switch: green pill, white "ON" on the left, white knob on the right. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="76dp"
+    android:height="32dp"
+    android:viewportWidth="76"
+    android:viewportHeight="32">
+    <path
+        android:fillColor="#16A34A"
+        android:pathData="M16,0 H60 A16,16 0 0 1 60,32 H16 A16,16 0 0 1 16,0 Z" />
+    <!-- O -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M16,8.5 a5.5,7.5 0 1,0 0,15 a5.5,7.5 0 1,0 0,-15 z" />
+    <!-- N -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M27,23.5 V8.5 L37,23.5 V8.5" />
+    <!-- Knob -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M62,4 a12,12 0 1,0 0.01,0 z" />
+</vector>

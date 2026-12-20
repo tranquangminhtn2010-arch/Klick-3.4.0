@@ -27,12 +27,14 @@
         android:id="@+id/menu_background"
         style="@style/AppTheme.Overlay.FloatingMenu.CardView"
         android:animateLayoutChanges="true"
+        app:cardBackgroundColor="@android:color/transparent"
+        app:cardCornerRadius="12dp"
         tools:viewBindingIgnore="true">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_floating_menu"
+            android:background="@drawable/bg_switch_bar"
             android:animateLayoutChanges="true">
 
             <ImageView
@@ -52,34 +54,58 @@
             <LinearLayout
                 android:id="@+id/menu_items"
                 style="@style/AppTheme.Overlay.FloatingMenu.LayoutButtons"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="2dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@id/layout_debug"
                 android:animateLayoutChanges="true">
 
+                <!-- The switch itself: OFF (red) when the scenario is idle, ON (green) while it runs. -->
                 <ImageButton
                     android:id="@+id/btn_play"
-                    style="@style/AppTheme.Overlay.FloatingMenu.Buttons"
-                    android:src="@drawable/ic_play_arrow"
+                    android:layout_width="@dimen/overlay_switch_width"
+                    android:layout_height="@dimen/overlay_switch_height"
+                    android:background="@null"
+                    android:padding="0dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/ic_switch_off"
                     android:contentDescription="@string/content_desc_play_pause_scenario" />
 
+                <!-- Admin only: stop the clicker service. -->
                 <ImageButton
                     android:id="@+id/btn_stop"
                     style="@style/AppTheme.Overlay.FloatingMenu.Buttons"
+                    android:layout_width="@dimen/overlay_switch_small_btn_size"
+                    android:layout_height="@dimen/overlay_switch_small_btn_size"
+                    android:layout_marginTop="4dp"
+                    android:padding="5dp"
                     android:src="@drawable/ic_stop"
                     android:contentDescription="@string/content_desc_stop_clicker" />
 
+                <!-- Admin only: edit the scenario. -->
                 <ImageButton
                     android:id="@+id/btn_click_list"
                     style="@style/AppTheme.Overlay.FloatingMenu.Buttons"
+                    android:layout_width="@dimen/overlay_switch_small_btn_size"
+                    android:layout_height="@dimen/overlay_switch_small_btn_size"
+                    android:layout_marginTop="4dp"
+                    android:padding="5dp"
                     android:src="@drawable/ic_settings_filled"
                     android:contentDescription="@string/content_desc_open_event_list" />
 
+                <!-- Drag handle: touch and drag to move the switch. -->
                 <ImageButton
                     android:id="@+id/btn_move"
-                    style="@style/AppTheme.Overlay.FloatingMenu.Buttons"
-                    android:src="@drawable/ic_move"
+                    android:layout_width="@dimen/overlay_switch_width"
+                    android:layout_height="@dimen/overlay_switch_grip_height"
+                    android:background="@null"
+                    android:padding="0dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/ic_move_grip"
                     android:contentDescription="@string/content_desc_move_menu" />
 
             </LinearLayout>
@@ -148,15 +174,6 @@
                     tools:text="98.5%"/>
 
             </androidx.constraintlayout.widget.ConstraintLayout>
-            
-            <com.buzbuz.smartautoclicker.core.ui.views.NeonBorderView
-                android:id="@+id/neon_border"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.cardview.widget.CardView>

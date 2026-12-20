@@ -59,21 +59,18 @@ object AppAccessSession {
         }
     }
 
+    /**
+     * Expiration date of the last validated key, in epoch milliseconds.
+     * 0 when the server did not give any expiration date (or no key was validated yet).
+     */
+    fun getKeyExpiresAtMs(context: Context): Long {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getLong(KEY_EXPIRES_AT_MS, 0L)
+    }
+
     fun getSavedGuestKey(context: Context): String {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_SAVED_LICENSE, "") ?: ""
-    }
-
-    /**
-     * Time left on the saved guest key, in milliseconds.
-     * Null when the key has no known expiry (admin mode, or the server gave no date).
-     */
-    fun getKeyRemainingMs(context: Context): Long? {
-        if (isAdmin()) return null
-        val expiresMs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getLong(KEY_EXPIRES_AT_MS, 0L)
-        if (expiresMs <= 0L) return null
-        return (expiresMs - System.currentTimeMillis()).coerceAtLeast(0L)
     }
 
     fun getImportedBundledHash(context: Context): String {

@@ -154,4 +154,12 @@
     <string name="button_condition_migration_running">Migrating</string>
     <string name="button_condition_migration_finished">OK</string>
 
+    <!-- VAN TU DLS header of the scenario list -->
+    <string name="key_info_remaining_label" translatable="false">Key còn lại</string>
+    <string name="key_info_admin_label" translatable="false">Chế độ</string>
+    <string name="key_info_admin_value" translatable="false">Admin</string>
+    <string name="key_info_unknown" translatable="false">Chưa rõ hạn</string>
+    <string name="key_info_expired" translatable="false">Hết hạn</string>
+    <string name="key_info_credit" translatable="false">Phát triển bởi Minh Tran</string>
+
 </resources>
