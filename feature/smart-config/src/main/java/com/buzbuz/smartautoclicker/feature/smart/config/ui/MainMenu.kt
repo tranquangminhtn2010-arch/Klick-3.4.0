@@ -17,11 +17,21 @@
 package com.buzbuz.smartautoclicker.feature.smart.config.ui
 
 import android.content.DialogInterface
+import android.graphics.Color
+import android.graphics.Point
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.util.Size
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.ViewGroup
 import android.view.View
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
 
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -45,6 +55,7 @@ import com.buzbuz.smartautoclicker.feature.tutorial.ui.dialogs.createStopWithVol
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -84,10 +95,21 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
      */
     private var keyDownHandled: Boolean = false
 
+    /** True while the user is choosing where to put the round power button. */
+    private var isPlacingButton: Boolean = false
+    /** True once the "choose a spot" screen has been shown for this launch of the tool. */
+    private var placementShownOnce: Boolean = false
+
     override fun onCreateMenu(layoutInflater: LayoutInflater): ViewGroup {
         viewBinding = OverlayMenuBinding.inflate(layoutInflater)
         return viewBinding.root
     }
+
+    /** The full screen "choose a spot" view, shown only while [isPlacingButton] is true. */
+    override fun onCreateOverlayView(): View = buildPlacementView()
+
+    /** The placement view is shown/hidden by us, no animation. */
+    override fun animateOverlayView(): Boolean = false
 
     override fun onCreate() {
         super.onCreate()
@@ -127,6 +149,12 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
 
         // Start loading advertisement if needed
         viewModel.loadAdIfNeeded(context)
+
+        // Right after the tool is launched, ask where the power button should be.
+        if (!placementShownOnce) {
+            placementShownOnce = true
+            beginPlacement()
+        }
     }
 
     override fun onStop() {
@@ -159,7 +187,7 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
 
     override fun onMenuItemClicked(viewId: Int) {
         when (viewId) {
-            R.id.btn_play -> onPlayPauseClicked()
+            R.id.btn_play -> onPowerClicked()
             R.id.btn_click_list -> if (AppAccessSession.isAdmin()) onConfigureClicked()
             R.id.btn_stop -> onStopClicked()
         }
@@ -191,6 +219,119 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
         }
     }
 
+    /**
+     * Tap on the round power button.
+     * While the tool runs (green), it stops it. When it is stopped (red), the user has to choose a spot again, and the
+     * tool starts by itself once the spot is chosen.
+     */
+    private fun onPowerClicked() {
+        if (viewModel.detectionState.value == UiState.Detecting) onPlayPauseClicked()
+        else beginPlacement()
+    }
+
+    /** Hides the button and shows the full screen "choose a spot" view. */
+    private fun beginPlacement() {
+        isPlacingButton = true
+        viewBinding.menuItems.visibility = View.INVISIBLE
+        setOverlayViewVisibility(true)
+    }
+
+    /** The spot is chosen: hides the "choose a spot" view and starts the tool. */
+    private fun finishPlacement() {
+        isPlacingButton = false
+        setOverlayViewVisibility(false)
+        viewBinding.menuItems.visibility = View.VISIBLE
+
+        lifecycleScope.launch {
+            if (viewModel.isStartButtonEnabled.first()) onPlayPauseClicked()
+        }
+    }
+
+    /** The user gave up choosing a spot: puts the button back where it was, without starting the tool. */
+    private fun cancelPlacement() {
+        isPlacingButton = false
+        setOverlayViewVisibility(false)
+        viewBinding.menuItems.visibility = View.VISIBLE
+    }
+
+    private fun onPlacementTouched(event: MotionEvent): Boolean {
+        if (!isPlacingButton) return false
+
+        val touch = Point(event.x.toInt(), event.y.toInt())
+        when (event.action) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                viewBinding.menuItems.visibility = View.VISIBLE
+                moveMenuTo(touch, getPowerButtonCenterInMenu(), save = false)
+            }
+
+            MotionEvent.ACTION_UP -> {
+                moveMenuTo(touch, getPowerButtonCenterInMenu(), save = true)
+                finishPlacement()
+            }
+        }
+        return true
+    }
+
+    /** Position of the center of the round power button, relative to the top left corner of the menu. */
+    private fun getPowerButtonCenterInMenu(): Point = Point(
+        viewBinding.menuItems.left + viewBinding.btnPlay.left + viewBinding.btnPlay.width / 2,
+        viewBinding.menuItems.top + viewBinding.btnPlay.top + viewBinding.btnPlay.height / 2,
+    )
+
+    private fun buildPlacementView(): View {
+        val density = context.resources.displayMetrics.density
+        fun dp(value: Int): Int = (value * density).toInt()
+
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(22), dp(16), dp(22), dp(16))
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#F21B1747"))
+                setStroke(dp(1), Color.parseColor("#99C084FC"))
+                cornerRadius = dp(18).toFloat()
+            }
+        }
+        card.addView(TextView(context).apply {
+            text = "Chọn vị trí đặt nút bật/tắt"
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+        })
+        card.addView(TextView(context).apply {
+            text = "Chạm vào chỗ bạn muốn (hoặc chạm giữ rồi kéo). Nhả tay là tool tự chạy."
+            setTextColor(Color.parseColor("#DDD6FE"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(6), 0, dp(12))
+        })
+        card.addView(TextView(context).apply {
+            text = "Hủy"
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setPadding(dp(26), dp(8), dp(26), dp(8))
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#33FFFFFF"))
+                cornerRadius = dp(20).toFloat()
+            }
+            isClickable = true
+            setOnClickListener { cancelPlacement() }
+        })
+
+        return FrameLayout(context).apply {
+            setBackgroundColor(Color.parseColor("#B3140A32"))
+            addView(
+                card,
+                FrameLayout.LayoutParams(dp(330), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL)
+                    .apply { topMargin = dp(24) },
+            )
+            setOnTouchListener { _, event -> onPlacementTouched(event) }
+        }
+    }
+
     private fun onPlayPauseClicked() {
         if (viewModel.shouldRestartMediaProjection()) {
             showRestartMediaProjectionScreen()
@@ -219,24 +360,24 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
             // Idle = switch OFF (red), Detecting = switch ON (green).
             UiState.Idle -> {
                 if (currentState == null) {
-                    viewBinding.btnPlay.setImageResource(R.drawable.ic_switch_off)
+                    viewBinding.btnPlay.setImageResource(R.drawable.ic_power_off)
                 } else {
                     animateLayoutChanges {
                         setMenuItemVisibility(viewBinding.btnStop, AppAccessSession.isAdmin())
                         setMenuItemVisibility(viewBinding.btnClickList, AppAccessSession.isAdmin())
-                        viewBinding.btnPlay.setImageResource(R.drawable.ic_switch_off)
+                        viewBinding.btnPlay.setImageResource(R.drawable.ic_power_off)
                     }
                 }
             }
 
             UiState.Detecting -> {
                 if (currentState == null) {
-                    viewBinding.btnPlay.setImageResource(R.drawable.ic_switch_on)
+                    viewBinding.btnPlay.setImageResource(R.drawable.ic_power_on)
                 } else {
                     animateLayoutChanges {
                         setMenuItemVisibility(viewBinding.btnStop, false)
                         setMenuItemVisibility(viewBinding.btnClickList, false)
-                        viewBinding.btnPlay.setImageResource(R.drawable.ic_switch_on)
+                        viewBinding.btnPlay.setImageResource(R.drawable.ic_power_on)
                     }
                 }
             }

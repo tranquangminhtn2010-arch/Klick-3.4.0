@@ -68,11 +68,16 @@ class DumbScenarioViewHolder(
         scenarioName.text = scenarioItem.displayName
 
         if (!AppAccessSession.isAdmin()) {
-            buttonExpandCollapse.visibility = View.GONE
+            // Guest: keep the same layout as the admin one (so the tool name is always laid out and visible), but the
+            // right button becomes a play icon and the whole card starts the tool.
+            buttonExpandCollapse.visibility = View.VISIBLE
+            buttonExpandCollapse.isEnabled = true
+            buttonExpandCollapse.setIconResource(R.drawable.ic_play_arrow)
+            buttonExpandCollapse.setOnClickListener { startScenarioListener(scenarioItem) }
             buttonExport.visibility = View.GONE
             buttonCopy.visibility = View.GONE
             buttonDelete.visibility = View.GONE
-            topDivider.visibility = View.GONE
+            topDivider.visibility = View.VISIBLE
             scenarioDetails.visibility = View.GONE
             root.setOnClickListener { startScenarioListener(scenarioItem) }
             return@apply
@@ -139,11 +144,16 @@ class SmartScenarioViewHolder(
         scenarioName.text = scenarioItem.displayName
 
         if (!AppAccessSession.isAdmin()) {
-            buttonExpandCollapse.visibility = View.GONE
+            // Guest: keep the same layout as the admin one (so the tool name is always laid out and visible), but the
+            // right button becomes a play icon and the whole card starts the tool.
+            buttonExpandCollapse.visibility = View.VISIBLE
+            buttonExpandCollapse.isEnabled = true
+            buttonExpandCollapse.setIconResource(R.drawable.ic_play_arrow)
+            buttonExpandCollapse.setOnClickListener { startScenarioListener(scenarioItem) }
             buttonExport.visibility = View.GONE
             buttonCopy.visibility = View.GONE
             buttonDelete.visibility = View.GONE
-            topDivider.visibility = View.GONE
+            topDivider.visibility = View.VISIBLE
             scenarioDetails.visibility = View.GONE
             root.setOnClickListener { startScenarioListener(scenarioItem) }
             return@apply

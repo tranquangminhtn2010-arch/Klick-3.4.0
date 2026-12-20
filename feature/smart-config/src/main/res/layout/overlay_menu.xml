@@ -34,7 +34,7 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_switch_bar"
+            android:background="@null"
             android:animateLayoutChanges="true">
 
             <ImageView
@@ -54,9 +54,9 @@
             <LinearLayout
                 android:id="@+id/menu_items"
                 style="@style/AppTheme.Overlay.FloatingMenu.LayoutButtons"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp"
-                android:paddingTop="4dp"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:paddingTop="2dp"
                 android:paddingBottom="2dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
@@ -64,25 +64,25 @@
                 app:layout_constraintEnd_toStartOf="@id/layout_debug"
                 android:animateLayoutChanges="true">
 
-                <!-- The switch itself: OFF (red) when the scenario is idle, ON (green) while it runs. -->
+                <!-- Round power button: red when the scenario is idle (tap = choose a spot, then it runs), green while it runs (tap = stop). -->
                 <ImageButton
                     android:id="@+id/btn_play"
-                    android:layout_width="@dimen/overlay_switch_width"
-                    android:layout_height="@dimen/overlay_switch_height"
+                    android:layout_width="@dimen/overlay_power_size"
+                    android:layout_height="@dimen/overlay_power_size"
                     android:background="@null"
                     android:padding="0dp"
                     android:scaleType="fitXY"
-                    android:src="@drawable/ic_switch_off"
+                    android:src="@drawable/ic_power_off"
                     android:contentDescription="@string/content_desc_play_pause_scenario" />
 
                 <!-- Admin only: stop the clicker service. -->
                 <ImageButton
                     android:id="@+id/btn_stop"
                     style="@style/AppTheme.Overlay.FloatingMenu.Buttons"
-                    android:layout_width="@dimen/overlay_switch_small_btn_size"
-                    android:layout_height="@dimen/overlay_switch_small_btn_size"
-                    android:layout_marginTop="4dp"
-                    android:padding="5dp"
+                    android:layout_width="@dimen/overlay_power_admin_btn_size"
+                    android:layout_height="@dimen/overlay_power_admin_btn_size"
+                    android:layout_marginTop="6dp"
+                    android:padding="6dp"
                     android:src="@drawable/ic_stop"
                     android:contentDescription="@string/content_desc_stop_clicker" />
 
@@ -90,23 +90,12 @@
                 <ImageButton
                     android:id="@+id/btn_click_list"
                     style="@style/AppTheme.Overlay.FloatingMenu.Buttons"
-                    android:layout_width="@dimen/overlay_switch_small_btn_size"
-                    android:layout_height="@dimen/overlay_switch_small_btn_size"
-                    android:layout_marginTop="4dp"
-                    android:padding="5dp"
+                    android:layout_width="@dimen/overlay_power_admin_btn_size"
+                    android:layout_height="@dimen/overlay_power_admin_btn_size"
+                    android:layout_marginTop="6dp"
+                    android:padding="6dp"
                     android:src="@drawable/ic_settings_filled"
                     android:contentDescription="@string/content_desc_open_event_list" />
-
-                <!-- Drag handle: touch and drag to move the switch. -->
-                <ImageButton
-                    android:id="@+id/btn_move"
-                    android:layout_width="@dimen/overlay_switch_width"
-                    android:layout_height="@dimen/overlay_switch_grip_height"
-                    android:background="@null"
-                    android:padding="0dp"
-                    android:scaleType="fitXY"
-                    android:src="@drawable/ic_move_grip"
-                    android:contentDescription="@string/content_desc_move_menu" />
 
             </LinearLayout>
 

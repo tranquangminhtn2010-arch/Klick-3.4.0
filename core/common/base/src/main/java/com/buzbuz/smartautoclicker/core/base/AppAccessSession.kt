@@ -37,7 +37,12 @@ object AppAccessSession {
     private const val KEY_BUNDLED_HASH = "bundled_tool_hash"
 
     private const val CHECK_API_URL = "https://key-web-gamma.vercel.app/api/check"
-    private const val ADMIN_PASSWORD = "0812203101"
+    private const val ADMIN_PASSWORD = "0812"
+
+    private const val KEY_ADMIN_FAILS = "admin_pin_fails"
+    private const val KEY_ADMIN_LOCK_UNTIL_MS = "admin_pin_lock_until_ms"
+    private const val ADMIN_MAX_FAILS = 3
+    private const val ADMIN_LOCK_DURATION_MS = 2L * 60L * 60L * 1000L
 
     @Volatile
     private var currentMode: AccessMode = AccessMode.LOCKED
@@ -56,6 +61,42 @@ object AppAccessSession {
             true
         } else {
             false
+        }
+    }
+
+    /** Remaining time (ms) before the Admin passcode can be tried again, 0 if it is not locked. */
+    fun getAdminLockRemainingMs(context: Context): Long {
+        val until = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getLong(KEY_ADMIN_LOCK_UNTIL_MS, 0L)
+        val remaining = until - System.currentTimeMillis()
+        // A lock further away than the lock duration means the phone clock was moved back: cap it.
+        return remaining.coerceIn(0L, ADMIN_LOCK_DURATION_MS)
+    }
+
+    /**
+     * Checks a 4 digits Admin passcode. 3 wrong codes in a row lock the passcode for 2 hours.
+     * @return the number of attempts left (>= 0) when wrong, -1 when correct, -2 when locked.
+     */
+    fun verifyAdminPin(context: Context, pin: String): Int {
+        if (getAdminLockRemainingMs(context) > 0L) return -2
+
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (pin == ADMIN_PASSWORD) {
+            prefs.edit().putInt(KEY_ADMIN_FAILS, 0).putLong(KEY_ADMIN_LOCK_UNTIL_MS, 0L).apply()
+            currentMode = AccessMode.ADMIN
+            return -1
+        }
+
+        val fails = prefs.getInt(KEY_ADMIN_FAILS, 0) + 1
+        return if (fails >= ADMIN_MAX_FAILS) {
+            prefs.edit()
+                .putInt(KEY_ADMIN_FAILS, 0)
+                .putLong(KEY_ADMIN_LOCK_UNTIL_MS, System.currentTimeMillis() + ADMIN_LOCK_DURATION_MS)
+                .apply()
+            0
+        } else {
+            prefs.edit().putInt(KEY_ADMIN_FAILS, fails).apply()
+            ADMIN_MAX_FAILS - fails
         }
     }
 

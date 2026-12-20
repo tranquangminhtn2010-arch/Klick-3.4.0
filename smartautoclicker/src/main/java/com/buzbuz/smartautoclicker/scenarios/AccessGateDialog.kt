@@ -14,6 +14,8 @@ import android.graphics.Shader
 import android.graphics.SweepGradient
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Handler
+import android.os.Looper
 import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
@@ -85,9 +87,13 @@ class AccessGateDialog(
                 false
             }
         }
+        val uiHandler = Handler(Looper.getMainLooper())
+        var lockTicker: Runnable? = null
         d.setOnDismissListener {
             ringAnimator?.cancel()
             ringAnimator = null
+            lockTicker?.let { uiHandler.removeCallbacks(it) }
+            lockTicker = null
         }
 
         // ---- Card: tabs + guest panel + admin panel ----
@@ -163,31 +169,166 @@ class AccessGateDialog(
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
         }
-        val adminHint = makeText("Nhập mật khẩu Admin:", 13f, lavender, fontExtra)
-        val passInput = EditText(activity).apply {
-            hint = "Mật khẩu Admin"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            setSingleLine(true)
-            setTextColor(white)
-            setHintTextColor(Color.parseColor("#7C6BB0"))
-            typeface = fontExtra
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, 20f * unit)
+        val adminHint = makeText("Nhập mật mã Admin", 14f, lavender, fontExtra, Gravity.CENTER)
+        val keySize = if (isWide) 46f else 60f
+        val dotRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(px(16f), 0, px(16f), 0)
-            background = inputBackground()
         }
-        val adminError = makeText("", 13f, errorColor, fontSemi).apply { visibility = View.GONE }
-        val btnAdminConfirm = makeButton("Mở khóa Admin", 18f, black = true).apply {
-            setTextColor(white)
-            background = gradient(violet, fuchsia, radius = px(18f).toFloat())
+        val dots = List(4) {
+            View(activity).also { dot ->
+                dotRow.addView(dot, LinearLayout.LayoutParams(px(14f), px(14f)).apply {
+                    marginStart = px(9f)
+                    marginEnd = px(9f)
+                })
+            }
         }
-        adminPanel.addView(adminHint, lp(top = 14f))
-        adminPanel.addView(passInput, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(60f)).apply {
-            topMargin = px(10f)
-        })
+        val adminError = makeText("", 13f, errorColor, fontSemi, Gravity.CENTER).apply { visibility = View.GONE }
+
+        val pinBuilder = StringBuilder()
+        val keyButtons = mutableListOf<TextView>()
+        fun refreshDots(error: Boolean = false) {
+            dots.forEachIndexed { index, dot ->
+                dot.background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    val filled = index < pinBuilder.length
+                    setColor(if (error) errorColor else if (filled) white else Color.TRANSPARENT)
+                    setStroke(px(1.6f).coerceAtLeast(1), if (error) errorColor else lavender)
+                }
+            }
+        }
+        refreshDots()
+
+        fun setKeysEnabled(enabled: Boolean) {
+            keyButtons.forEach {
+                it.isEnabled = enabled
+                it.alpha = if (enabled) 1f else 0.35f
+            }
+        }
+
+        fun formatRemaining(ms: Long): String {
+            val totalMin = (ms + 59_999L) / 60_000L
+            return "${totalMin / 60} giờ ${totalMin % 60} phút"
+        }
+
+        fun refreshLockState() {
+            val remaining = AppAccessSession.getAdminLockRemainingMs(activity)
+            if (remaining > 0L) {
+                setKeysEnabled(false)
+                adminError.text = "Nhập sai 3 lần. Thử lại sau ${formatRemaining(remaining)}"
+                adminError.visibility = View.VISIBLE
+                if (lockTicker == null) {
+                    val ticker = object : Runnable {
+                        override fun run() {
+                            if (activity.isFinishing || activity.isDestroyed) return
+                            if (AppAccessSession.getAdminLockRemainingMs(activity) > 0L) {
+                                adminError.text = "Nhập sai 3 lần. Thử lại sau " +
+                                    formatRemaining(AppAccessSession.getAdminLockRemainingMs(activity))
+                                uiHandler.postDelayed(this, 1000L)
+                            } else {
+                                lockTicker = null
+                                adminError.visibility = View.GONE
+                                setKeysEnabled(true)
+                            }
+                        }
+                    }
+                    lockTicker = ticker
+                    uiHandler.postDelayed(ticker, 1000L)
+                }
+            } else {
+                setKeysEnabled(true)
+            }
+        }
+
+        fun onDigitsComplete() {
+            val result = AppAccessSession.verifyAdminPin(activity, pinBuilder.toString())
+            when {
+                result == -1 -> {
+                    d.dismiss()
+                    onUnlocked()
+                }
+                else -> {
+                    refreshDots(error = true)
+                    dotRow.animate().translationX(px(10f).toFloat()).setDuration(60).withEndAction {
+                        dotRow.animate().translationX(0f).setDuration(60).start()
+                    }.start()
+                    uiHandler.postDelayed({
+                        pinBuilder.setLength(0)
+                        refreshDots()
+                    }, 450L)
+                    if (result == -2 || result == 0) {
+                        refreshLockState()
+                    } else {
+                        adminError.text = "Sai mật mã. Còn $result lần thử"
+                        adminError.visibility = View.VISIBLE
+                    }
+                }
+            }
+        }
+
+        fun onKeyPressed(label: String) {
+            if (AppAccessSession.getAdminLockRemainingMs(activity) > 0L) return
+            if (label == "⌫") {
+                if (pinBuilder.isNotEmpty()) pinBuilder.setLength(pinBuilder.length - 1)
+                refreshDots()
+            } else if (pinBuilder.length < 4) {
+                adminError.visibility = View.GONE
+                pinBuilder.append(label)
+                refreshDots()
+                if (pinBuilder.length == 4) onDigitsComplete()
+            }
+        }
+
+        fun makeKey(label: String): View {
+            if (label.isEmpty()) return View(activity)
+            return TextView(activity).apply {
+                text = label
+                gravity = Gravity.CENTER
+                setTextColor(white)
+                typeface = fontExtra
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, (if (label == "⌫") 20f else 24f) * unit)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.parseColor("#2EFFFFFF"))
+                }
+                isClickable = true
+                setOnClickListener { onKeyPressed(label) }
+                keyButtons.add(this)
+            }
+        }
+
+        val keypad = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        listOf(
+            listOf("1", "2", "3"),
+            listOf("4", "5", "6"),
+            listOf("7", "8", "9"),
+            listOf("", "0", "⌫"),
+        ).forEachIndexed { rowIndex, labels ->
+            val row = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+            }
+            labels.forEachIndexed { colIndex, label ->
+                row.addView(makeKey(label), LinearLayout.LayoutParams(px(keySize), px(keySize)).apply {
+                    marginStart = px(if (isWide) 9f else 12f)
+                    marginEnd = px(if (isWide) 9f else 12f)
+                })
+            }
+            keypad.addView(row, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = px(if (rowIndex == 0) 0f else if (isWide) 7f else 10f) })
+        }
+
+        adminPanel.addView(adminHint, lp(top = if (isWide) 10f else 14f))
+        adminPanel.addView(dotRow, lp(top = if (isWide) 10f else 14f))
         adminPanel.addView(adminError, lp(top = 8f))
-        adminPanel.addView(btnAdminConfirm, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(60f)).apply {
-            topMargin = px(14f)
+        adminPanel.addView(keypad, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            topMargin = px(if (isWide) 10f else 16f)
         })
         card.addView(adminPanel, lp(top = 0f))
 
@@ -209,6 +350,11 @@ class AccessGateDialog(
             adminPanel.visibility = if (isAdminMode) View.VISIBLE else View.GONE
             guestError.visibility = View.GONE
             adminError.visibility = View.GONE
+            if (isAdminMode) {
+                pinBuilder.setLength(0)
+                refreshDots()
+                refreshLockState()
+            }
             styleTab(btnTabGuest, !isAdminMode)
             styleTab(btnTabAdmin, isAdminMode)
         }
@@ -242,17 +388,6 @@ class AccessGateDialog(
                         guestError.visibility = View.VISIBLE
                     }
                 }
-            }
-        }
-
-        btnAdminConfirm.setOnClickListener {
-            adminError.visibility = View.GONE
-            if (AppAccessSession.verifyAdminPassword(passInput.text.toString())) {
-                d.dismiss()
-                onUnlocked()
-            } else {
-                adminError.text = "Sai mật khẩu Admin!"
-                adminError.visibility = View.VISIBLE
             }
         }
 

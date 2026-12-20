@@ -439,6 +439,18 @@ abstract class OverlayMenu(
     }
 
     /**
+     * Moves the menu so one of its points is on the provided screen position (kept inside the screen).
+     *
+     * @param anchorOnScreen the wanted position of the anchor, in screen coordinates.
+     * @param anchorInMenu the position of the anchor inside the menu, relative to the top left corner of the menu.
+     * @param save true to also remember it as the menu position (used the next time the menu is shown).
+     */
+    protected fun moveMenuTo(anchorOnScreen: Point, anchorInMenu: Point, save: Boolean) {
+        updateMenuPosition(Point(anchorOnScreen.x - anchorInMenu.x, anchorOnScreen.y - anchorInMenu.y))
+        if (save) saveMenuPosition(displayConfigManager.displayConfig.orientation)
+    }
+
+    /**
      * Set the enabled state of a menu item.
      *
      * @param view the view of the menu item to change the state of.

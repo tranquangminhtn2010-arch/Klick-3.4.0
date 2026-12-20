@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round power button, OFF: white outer ring, red disc, white inner disc, red power symbol. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Outer white ring with a soft grey inner edge -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,0 a48,48 0 1,0 0.01,0 z" />
+    <path
+        android:strokeColor="#D6D6D6"
+        android:strokeWidth="4"
+        android:pathData="M48,5 a43,43 0 1,0 0.01,0 z" />
+    <!-- Colored disc -->
+    <path
+        android:fillColor="#F0503E"
+        android:pathData="M48,13 a35,35 0 1,0 0.01,0 z" />
+    <!-- Thin light ring -->
+    <path
+        android:strokeColor="#99FFFFFF"
+        android:strokeWidth="1.5"
+        android:pathData="M48,20 a28,28 0 1,0 0.01,0 z" />
+    <!-- Inner white disc -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,27 a21,21 0 1,0 0.01,0 z" />
+    <!-- Power symbol -->
+    <path
+        android:strokeColor="#F0503E"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M40.6,40.6 A10.5,10.5 0 1 0 55.4,40.6" />
+    <path
+        android:strokeColor="#F0503E"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:pathData="M48,35 V47" />
+</vector>
