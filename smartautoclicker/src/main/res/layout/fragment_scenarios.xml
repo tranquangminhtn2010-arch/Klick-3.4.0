@@ -108,18 +108,7 @@
                         android:textSize="20sp"
                         tools:text="6n 23g 41p" />
                 </LinearLayout>
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:gravity="center"
-                android:fontFamily="@font/be_vietnam_pro_semibold"
-                android:text="@string/key_info_credit"
-                android:textColor="#D8B4FE"
-                android:textSize="11sp" />
-        </LinearLayout>
+            </LinearLayout>        </LinearLayout>
 
     </com.google.android.material.appbar.AppBarLayout>
 
