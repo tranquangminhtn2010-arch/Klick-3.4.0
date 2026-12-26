@@ -43,14 +43,17 @@ internal class TransfersMatcher(context: Context) {
             }
         }
 
-        val maxX = WIDTH - templateWidth
+        // Only the search area measured on the real screen: where the Transfers card sits in the lobby.
+        val minX = (SEARCH_LEFT * WIDTH).toInt()
+        val maxX = minOf(WIDTH - templateWidth, (SEARCH_RIGHT * WIDTH).toInt())
+        val minY = maxOf(MIN_Y, (SEARCH_TOP * HEIGHT).toInt())
         val maxY = HEIGHT - templateHeight
         // Every other pixel first, then all the pixels around the best one.
-        for (y in MIN_Y..maxY step 2) for (x in 0..maxX step 2) test(x, y)
+        for (y in minY..maxY step 2) for (x in minX..maxX step 2) test(x, y)
         val coarseX = bestX
         val coarseY = bestY
         for (y in (coarseY - 2)..(coarseY + 2)) for (x in (coarseX - 2)..(coarseX + 2)) {
-            if (x in 0..maxX && y in 0..maxY) test(x, y)
+            if (x in minX..maxX && y in minY..maxY) test(x, y)
         }
 
         if (bestScore < MIN_SCORE) return null
@@ -95,5 +98,9 @@ internal class TransfersMatcher(context: Context) {
         const val HEIGHT = 270
         const val MIN_Y = 160
         const val MIN_SCORE = 0.8f
+        // Vùng tìm nút TRANSFERS, đo từ vùng "transfer" trên màn LDPlayer (đơn vị: % màn hình), có đệm thêm.
+        const val SEARCH_LEFT = 0.45f
+        const val SEARCH_RIGHT = 0.67f
+        const val SEARCH_TOP = 0.78f
     }
 }

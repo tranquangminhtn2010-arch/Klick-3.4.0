@@ -318,7 +318,7 @@ internal class PlayerShopper(
         const val CLOSE_X = 0.703f
         const val CLOSE_Y = 0.308f
         const val HOME_X = 0.034f
-        const val HOME_Y = 0.110f
+        const val HOME_Y = 0.104f
         const val BUY_X = 0.488f
         const val BUY_Y = 0.777f
 
