@@ -50,6 +50,7 @@ internal class PlayerShopper(
     private var step = Step.IDLE
     private var stepStartMs = 0L
     private var lobbyAttempts = 0
+    private var lobbySeenMs = 0L
     private var coins = 0
     private var target: DlsPlayer? = null
 
@@ -86,14 +87,21 @@ internal class PlayerShopper(
             Step.WAIT_LOBBY -> {
                 val transfers = lobbyTransfersButton(frame, lines)
                 if (transfers == null) {
+                    lobbySeenMs = 0L
                     if (elapsed > LOBBY_TIMEOUT_MS) goTo(Step.IDLE)
                     return false
                 }
+
+                // Lobby just seen: hold the scenario for a few seconds before touching anything.
+                val now = SystemClock.elapsedRealtime()
+                if (lobbySeenMs == 0L) lobbySeenMs = now
+                if (now - lobbySeenMs < LOBBY_WAIT_MS) return true
+
                 lobbyAttempts++
                 toast("Bấm Transfers tại ${(transfers.centerX() * 100).toInt()}% ngang, ${(transfers.centerY() * 100).toInt()}% dọc")
                 click(transfers.centerX(), transfers.centerY())
                 goTo(Step.LIST)
-                delay(SCREEN_DELAY_MS)
+                delay(TRANSFERS_WAIT_MS)
             }
 
             Step.LIST -> {
@@ -119,7 +127,7 @@ internal class PlayerShopper(
                         click(x, y)
                         toast("Đã bấm mua ${wanted.name} (${wanted.rating}) giá $price")
                         goTo(Step.AFTER_BUY)
-                        delay(AFTER_BUY_DELAY_MS)
+                        delay(SCREEN_DELAY_MS)
                     } else {
                         closeDialog()
                     }
@@ -129,8 +137,31 @@ internal class PlayerShopper(
             }
 
             Step.AFTER_BUY -> {
-                if (lines.any { it.text.contains("BUY NOW") }) closeDialog()
-                else goTo(Step.LEAVING)
+                // A purchase lowers the coins: only then is the player marked as bought.
+                val bought = target
+                if (bought != null) {
+                    val after = readCoins(frame)
+                    if (after != null && after < coins) {
+                        DlsShopStore.markBought(appContext, bought)
+                        toast("Đã mua ${bought.name}")
+                        target = null
+                    }
+                }
+
+                when {
+                    lines.any { it.text.contains("STORE") } -> {
+                        click(STORE_CLOSE_X, STORE_CLOSE_Y)
+                        delay(SCREEN_DELAY_MS)
+                    }
+                    lines.any { it.text.contains("TAP TO SKIP") } -> {
+                        click(SKIP_X, SKIP_Y)
+                        delay(SCREEN_DELAY_MS)
+                    }
+                    lines.any { it.text.contains("PLAYER SIGNED") } -> closeDialog()
+                    lines.any { it.text.contains("BUY NOW") } -> closeDialog()
+                    elapsed > AFTER_BUY_TIMEOUT_MS -> goTo(Step.LEAVING)
+                    // Otherwise the confetti is still playing: wait for the next frame.
+                }
             }
 
             Step.LEAVING -> {
@@ -176,7 +207,7 @@ internal class PlayerShopper(
             coins = money
             click(x, y)
             goTo(Step.DIALOG)
-            delay(SCREEN_DELAY_MS)
+            delay(DIALOG_WAIT_MS)
             return
         }
         goTo(Step.LEAVING)
@@ -198,6 +229,7 @@ internal class PlayerShopper(
         Log.i(TAG, "Player shop: $step -> $next")
         step = next
         stepStartMs = SystemClock.elapsedRealtime()
+        if (next != Step.WAIT_LOBBY) lobbySeenMs = 0L
     }
 
     /**
@@ -273,8 +305,15 @@ internal class PlayerShopper(
         const val HOME_Y = 0.043f
 
         const val CLICK_DURATION_MS = 120L
-        const val SCREEN_DELAY_MS = 1_500L
-        const val AFTER_BUY_DELAY_MS = 3_000L
+        const val SCREEN_DELAY_MS = 1_000L
+        const val LOBBY_WAIT_MS = 5_000L
+        const val TRANSFERS_WAIT_MS = 2_000L
+        const val DIALOG_WAIT_MS = 2_000L
+        const val AFTER_BUY_TIMEOUT_MS = 8_000L
+        const val STORE_CLOSE_X = 0.97f
+        const val STORE_CLOSE_Y = 0.05f
+        const val SKIP_X = 0.5f
+        const val SKIP_Y = 0.5f
         const val STEP_TIMEOUT_MS = 8_000L
         const val LEAVE_TIMEOUT_MS = 15_000L
         const val LOBBY_TIMEOUT_MS = 5L * 60_000L

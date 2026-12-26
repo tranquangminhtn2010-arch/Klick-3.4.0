@@ -20,6 +20,7 @@ fun normalizeDlsText(text: String): String =
 object DlsShopStore {
     private const val PREFS = "dls_shop"
     private const val KEY_WANTED = "wanted"
+    private const val KEY_BOUGHT = "bought"
 
     fun getWantedIds(context: Context): Set<String> =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -33,6 +34,32 @@ object DlsShopStore {
     fun getWanted(context: Context): List<DlsPlayer> {
         val ids = getWantedIds(context)
         return DLS_PLAYERS.filter { it.id in ids }
+    }
+
+    fun getBoughtIds(context: Context): Set<String> =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getStringSet(KEY_BOUGHT, emptySet()).orEmpty().toSet()
+
+    fun getBought(context: Context): List<DlsPlayer> {
+        val ids = getBoughtIds(context)
+        return DLS_PLAYERS.filter { it.id in ids }
+    }
+
+    /** Moves a player from the wanted list to the bought list, so the shop never searches for him again. */
+    fun markBought(context: Context, player: DlsPlayer) {
+        val wanted = getWantedIds(context) - player.id
+        val bought = getBoughtIds(context) + player.id
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putStringSet(KEY_WANTED, wanted)
+            .putStringSet(KEY_BOUGHT, bought)
+            .apply()
+    }
+
+    /** Removes a player from the bought list, so he can be searched for again. */
+    fun clearBought(context: Context, player: DlsPlayer) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putStringSet(KEY_BOUGHT, getBoughtIds(context) - player.id)
+            .apply()
     }
 }
 
