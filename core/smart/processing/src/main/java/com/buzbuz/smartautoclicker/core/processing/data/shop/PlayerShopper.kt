@@ -139,7 +139,7 @@ internal class PlayerShopper(
                     val price = readNumber(frame, RectF(x - 0.022f, y - 0.070f, x + 0.050f, y - 0.018f))
                     if (price != null && price <= coins) {
                         targetPrice = price
-                        click(x, y)
+                        click(BUY_X, BUY_Y)
                         toast("Đã bấm mua ${wanted.name} (${wanted.rating}) giá $price")
                         goTo(Step.AFTER_BUY)
                         delay(SCREEN_DELAY_MS)
@@ -314,10 +314,13 @@ internal class PlayerShopper(
         val TOP_BAR = RectF(0.55f, 0f, 0.93f, 0.09f)
         const val COINS_MIN_X = 0.70f
         val DIGITS = Regex("\\d+")
-        const val CLOSE_X = 0.848f
-        const val CLOSE_Y = 0.154f
-        const val HOME_X = 0.035f
-        const val HOME_Y = 0.043f
+        // Tọa độ đo trên màn LDPlayer/MuMu thật bằng trang lấy tọa độ (đơn vị: % vùng hình).
+        const val CLOSE_X = 0.703f
+        const val CLOSE_Y = 0.308f
+        const val HOME_X = 0.034f
+        const val HOME_Y = 0.110f
+        const val BUY_X = 0.488f
+        const val BUY_Y = 0.777f
 
         const val CLICK_DURATION_MS = 120L
         const val SCREEN_DELAY_MS = 1_000L
@@ -325,8 +328,8 @@ internal class PlayerShopper(
         const val TRANSFERS_WAIT_MS = 2_000L
         const val DIALOG_WAIT_MS = 2_000L
         const val AFTER_BUY_TIMEOUT_MS = 8_000L
-        const val STORE_CLOSE_X = 0.97f
-        const val STORE_CLOSE_Y = 0.05f
+        const val STORE_CLOSE_X = 0.94f
+        const val STORE_CLOSE_Y = 0.108f
         const val SKIP_X = 0.5f
         const val SKIP_Y = 0.5f
         const val STEP_TIMEOUT_MS = 8_000L
