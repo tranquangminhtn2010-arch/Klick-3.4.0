@@ -160,6 +160,5 @@
     <string name="key_info_admin_value" translatable="false">Admin</string>
     <string name="key_info_unknown" translatable="false">Chưa rõ hạn</string>
     <string name="key_info_expired" translatable="false">Hết hạn</string>
-    <string name="key_info_credit" translatable="false">Phát triển bởi Minh Tran</string>
 
 </resources>
