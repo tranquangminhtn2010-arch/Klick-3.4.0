@@ -51,14 +51,27 @@ internal class PlayerShopper(
     private var stepStartMs = 0L
     private var lobbyAttempts = 0
     private var lobbySeenMs = 0L
+    /** Set when a match ends with a wanted player: the next lobby PLAY NOW goes through the shop first. */
+    private var matchNeedsShop = false
     private var coins = 0
     private var targetPrice = 0
     private var target: DlsPlayer? = null
 
     fun onMatchFinished() {
-        if (step != Step.IDLE || DlsShopStore.getWanted(appContext).isEmpty()) return
+        matchNeedsShop = DlsShopStore.getWanted(appContext).isNotEmpty()
+    }
+
+    /**
+     * The lobby's PLAY NOW is about to be clicked. If a match just ended and a player is wanted, the shop takes the
+     * screen first: the click is skipped, and the shop gives up after [LOBBY_SEARCH_MS] if this is not the lobby.
+     * @return true when the PLAY NOW click must be skipped this frame.
+     */
+    fun onPlayNowFound(): Boolean {
+        if (!matchNeedsShop || step != Step.IDLE) return false
+        matchNeedsShop = false
         lobbyAttempts = 0
         goTo(Step.WAIT_LOBBY)
+        return true
     }
 
     /** @return true when the shop is using the screen: the scenario must not process this frame. */
@@ -89,7 +102,7 @@ internal class PlayerShopper(
                 val transfers = lobbyTransfersButton(frame, lines)
                 if (transfers == null) {
                     lobbySeenMs = 0L
-                    if (elapsed > LOBBY_TIMEOUT_MS) goTo(Step.IDLE)
+                    if (elapsed > LOBBY_SEARCH_MS) goTo(Step.IDLE)
                     return false
                 }
 
@@ -318,7 +331,7 @@ internal class PlayerShopper(
         const val SKIP_Y = 0.5f
         const val STEP_TIMEOUT_MS = 8_000L
         const val LEAVE_TIMEOUT_MS = 15_000L
-        const val LOBBY_TIMEOUT_MS = 5L * 60_000L
+        const val LOBBY_SEARCH_MS = 3_000L
         const val MAX_LOBBY_ATTEMPTS = 3
     }
 }

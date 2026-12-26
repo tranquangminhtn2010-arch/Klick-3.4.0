@@ -227,6 +227,7 @@ class DetectorEngine @Inject constructor(
                 onStopRequested = { stopDetection() },
                 progressListener  = progressListener,
                 onMatchFinished = shopper::onMatchFinished,
+                onPlayNowFound = shopper::onPlayNowFound,
             )
             scenarioProcessor?.onScenarioStart(context)
 

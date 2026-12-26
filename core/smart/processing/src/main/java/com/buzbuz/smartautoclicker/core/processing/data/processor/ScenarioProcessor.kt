@@ -54,6 +54,7 @@ internal class ScenarioProcessor(
     private val onStopRequested: () -> Unit,
     private val progressListener: ScenarioProcessingListener? = null,
     private val onMatchFinished: () -> Unit = {},
+    private val onPlayNowFound: () -> Boolean = { false },
 ) {
 
     /** Handle the processing state of the scenario. */
@@ -161,6 +162,9 @@ internal class ScenarioProcessor(
                 progressListener?.onImageEventProcessingCompleted(imageEvent, results)
 
                 if (results.fulfilled == true) {
+                    // The lobby's PLAY NOW: the shop may take the screen first, then this click is skipped.
+                    if (imageEvent.name.trim().equals("vao game", ignoreCase = true) && onPlayNowFound()) continue
+
                     onFulfilled(imageEvent, results)
                     // The event of the bundled tool detecting the end of a match.
                     if (imageEvent.name.trim().equals("xong tran", ignoreCase = true)) onMatchFinished()
