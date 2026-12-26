@@ -146,7 +146,7 @@ internal class PlayerShopper(
 
     /** Looks for a wanted player that can be paid on the Transfers screen. */
     private suspend fun buyFromList(frame: Bitmap, lines: List<Line>) {
-        val money = readNumber(frame, COINS_AREA)
+        val money = readCoins(frame)
         if (money == null) {
             toast("Không đọc được số vàng, bỏ qua lần này")
             goTo(Step.LEAVING)
@@ -196,6 +196,16 @@ internal class PlayerShopper(
         step = next
         stepStartMs = SystemClock.elapsedRealtime()
     }
+
+    /**
+     * The coins box moves with the top bar (manager name shown or not), so read the whole right part of the bar and
+     * keep the right most number. Gems are on the left of [COINS_MIN_X] and are never taken.
+     */
+    private fun readCoins(frame: Bitmap): Int? =
+        read(frame, TOP_BAR, scale = 3)
+            .filter { it.box.centerX() > COINS_MIN_X }
+            .sortedByDescending { it.box.centerX() }
+            .firstNotNullOfOrNull { line -> DIGITS.findAll(line.text).lastOrNull()?.value?.toIntOrNull() }
 
     /** Reads a number in [area], null if there is no readable number. */
     private fun readNumber(frame: Bitmap, area: RectF): Int? =
@@ -251,7 +261,9 @@ internal class PlayerShopper(
         const val TAG = "PlayerShopper"
 
         val FULL_SCREEN = RectF(0f, 0f, 1f, 1f)
-        val COINS_AREA = RectF(0.713f, 0.012f, 0.800f, 0.078f)
+        val TOP_BAR = RectF(0.55f, 0f, 0.93f, 0.09f)
+        const val COINS_MIN_X = 0.70f
+        val DIGITS = Regex("\\d+")
         const val CLOSE_X = 0.848f
         const val CLOSE_Y = 0.154f
         const val HOME_X = 0.035f
