@@ -28,6 +28,7 @@ android {
 
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 
     implementation(project(":core:common:actions"))
     implementation(project(":core:common:base"))

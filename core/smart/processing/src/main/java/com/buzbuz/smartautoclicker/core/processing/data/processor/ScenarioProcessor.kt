@@ -53,6 +53,7 @@ internal class ScenarioProcessor(
     unblockWorkaroundEnabled: Boolean = false,
     private val onStopRequested: () -> Unit,
     private val progressListener: ScenarioProcessingListener? = null,
+    private val onMatchFinished: () -> Unit = {},
 ) {
 
     /** Handle the processing state of the scenario. */
@@ -161,6 +162,8 @@ internal class ScenarioProcessor(
 
                 if (results.fulfilled == true) {
                     onFulfilled(imageEvent, results)
+                    // The event of the bundled tool detecting the end of a match.
+                    if (imageEvent.name.trim().equals("xong tran", ignoreCase = true)) onMatchFinished()
                     if (!imageEvent.keepDetecting) break
                 }
 

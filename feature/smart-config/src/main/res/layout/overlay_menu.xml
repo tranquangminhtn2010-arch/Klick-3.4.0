@@ -75,6 +75,17 @@
                     android:src="@drawable/ic_power_off"
                     android:contentDescription="@string/content_desc_play_pause_scenario" />
 
+                <!-- Players to buy after each match. -->
+                <ImageButton
+                    android:id="@+id/btn_players"
+                    style="@style/AppTheme.Overlay.FloatingMenu.Buttons"
+                    android:layout_width="@dimen/overlay_power_admin_btn_size"
+                    android:layout_height="@dimen/overlay_power_admin_btn_size"
+                    android:layout_marginTop="6dp"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_player_list"
+                    android:contentDescription="Danh sách cầu thủ" />
+
                 <!-- Admin only: stop the clicker service. -->
                 <ImageButton
                     android:id="@+id/btn_stop"

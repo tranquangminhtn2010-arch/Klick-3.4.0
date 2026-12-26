@@ -37,6 +37,7 @@ import com.buzbuz.smartautoclicker.core.domain.model.scenario.Scenario
 import com.buzbuz.smartautoclicker.core.processing.domain.ScenarioProcessingListener
 import com.buzbuz.smartautoclicker.core.processing.data.processor.ScenarioProcessor
 import com.buzbuz.smartautoclicker.core.processing.data.scaling.ScalingManager
+import com.buzbuz.smartautoclicker.core.processing.data.shop.PlayerShopper
 import com.buzbuz.smartautoclicker.core.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineDispatcher
 
@@ -75,6 +76,8 @@ class DetectorEngine @Inject constructor(
 
     /** Process the events conditions to detect them on the screen. */
     private var scenarioProcessor: ScenarioProcessor? = null
+    /** Buys the wanted players after each match. */
+    private var playerShopper: PlayerShopper? = null
     /** Detect the condition images on the screen image. */
     private var imageDetector: ImageDetector? = null
 
@@ -207,6 +210,9 @@ class DetectorEngine @Inject constructor(
             detectionProgressListener = progressListener
             progressListener?.onSessionStarted(context, scenario, imageEvents, triggerEvents)
 
+            val shopper = PlayerShopper(context, actionExecutor) { displayConfigManager.displayConfig.sizePx }
+            playerShopper = shopper
+
             // Instantiate the processor and initialize its detection state.
             scenarioProcessor = ScenarioProcessor(
                 processingTag = appComponentsProvider.originalAppId,
@@ -220,6 +226,7 @@ class DetectorEngine @Inject constructor(
                 unblockWorkaroundEnabled = settingsRepository.isInputBlockWorkaroundEnabled(),
                 onStopRequested = { stopDetection() },
                 progressListener  = progressListener,
+                onMatchFinished = shopper::onMatchFinished,
             )
             scenarioProcessor?.onScenarioStart(context)
 
@@ -278,6 +285,8 @@ class DetectorEngine @Inject constructor(
             imageDetector = null
             scenarioProcessor?.onScenarioEnd()
             scenarioProcessor = null
+            playerShopper?.close()
+            playerShopper = null
             detectionProgressListener?.onSessionEnded()
             detectionProgressListener = null
 
@@ -338,7 +347,7 @@ class DetectorEngine @Inject constructor(
 
         while (processingJob?.isActive == true) {
             displayRecorder.acquireLatestBitmap()?.let { screenFrame ->
-                scenarioProcessor?.process(screenFrame)
+                if (playerShopper?.onFrame(screenFrame) != true) scenarioProcessor?.process(screenFrame)
             } ?: delay(NO_IMAGE_DELAY_MS)
         }
     }

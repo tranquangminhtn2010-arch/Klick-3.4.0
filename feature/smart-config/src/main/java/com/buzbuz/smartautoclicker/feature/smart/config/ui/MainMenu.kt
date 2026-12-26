@@ -190,6 +190,7 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
             R.id.btn_play -> onPowerClicked()
             R.id.btn_click_list -> if (AppAccessSession.isAdmin()) onConfigureClicked()
             R.id.btn_stop -> onStopClicked()
+            R.id.btn_players -> context.showPlayerListDialog()
         }
     }
 
@@ -365,6 +366,7 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
                     animateLayoutChanges {
                         setMenuItemVisibility(viewBinding.btnStop, AppAccessSession.isAdmin())
                         setMenuItemVisibility(viewBinding.btnClickList, AppAccessSession.isAdmin())
+                        setMenuItemVisibility(viewBinding.btnPlayers, true)
                         viewBinding.btnPlay.setImageResource(R.drawable.ic_power_off)
                     }
                 }
@@ -377,6 +379,7 @@ class MainMenu(private val onStopClicked: () -> Unit) : OverlayMenu() {
                     animateLayoutChanges {
                         setMenuItemVisibility(viewBinding.btnStop, false)
                         setMenuItemVisibility(viewBinding.btnClickList, false)
+                        setMenuItemVisibility(viewBinding.btnPlayers, false)
                         viewBinding.btnPlay.setImageResource(R.drawable.ic_power_on)
                     }
                 }
