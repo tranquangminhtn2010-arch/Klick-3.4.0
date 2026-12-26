@@ -44,6 +44,7 @@ internal class PlayerShopper(
     private data class Line(val text: String, val box: RectF)
 
     private val appContext = context.applicationContext
+    private val transfersMatcher = TransfersMatcher(appContext)
     private val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
 
     private var step = Step.IDLE
@@ -83,12 +84,13 @@ internal class PlayerShopper(
             Step.IDLE -> return false
 
             Step.WAIT_LOBBY -> {
-                val transfers = lobbyTransfersButton(lines)
+                val transfers = lobbyTransfersButton(frame, lines)
                 if (transfers == null) {
                     if (elapsed > LOBBY_TIMEOUT_MS) goTo(Step.IDLE)
                     return false
                 }
                 lobbyAttempts++
+                toast("Bấm Transfers tại ${(transfers.centerX() * 100).toInt()}% ngang, ${(transfers.centerY() * 100).toInt()}% dọc")
                 click(transfers.centerX(), transfers.centerY())
                 goTo(Step.LIST)
                 delay(SCREEN_DELAY_MS)
@@ -99,7 +101,7 @@ internal class PlayerShopper(
                     buyFromList(frame, lines)
                 } else if (elapsed > STEP_TIMEOUT_MS) {
                     // Probably a popup above the lobby: let the scenario close it, then try again.
-                    if (lobbyTransfersButton(lines) != null && lobbyAttempts < MAX_LOBBY_ATTEMPTS) goTo(Step.WAIT_LOBBY)
+                    if (lobbyTransfersButton(frame, lines) != null && lobbyAttempts < MAX_LOBBY_ATTEMPTS) goTo(Step.WAIT_LOBBY)
                     else goTo(Step.LEAVING)
                 }
             }
@@ -132,7 +134,7 @@ internal class PlayerShopper(
             }
 
             Step.LEAVING -> {
-                if (lobbyTransfersButton(lines) != null || elapsed > LEAVE_TIMEOUT_MS) {
+                if (lobbyTransfersButton(frame, lines) != null || elapsed > LEAVE_TIMEOUT_MS) {
                     goTo(Step.IDLE)
                     return false
                 }
@@ -180,10 +182,11 @@ internal class PlayerShopper(
         goTo(Step.LEAVING)
     }
 
-    private fun lobbyTransfersButton(lines: List<Line>): RectF? {
-        if (lines.none { it.text.contains("MY CLUB") || it.text.contains("CAREER") }) return null
-        return lines.firstOrNull { it.text == "TRANSFERS" }?.box
-    }
+    /** The point to click on the Transfers card: found by its picture first, by its title otherwise. */
+    private fun lobbyTransfersButton(frame: Bitmap, lines: List<Line>): RectF? =
+        transfersMatcher.find(frame)
+            ?: lines.firstOrNull { it.text == "TRANSFERS" }?.box
+                ?.takeIf { lines.any { line -> line.text.contains("MY CLUB") || line.text.contains("CAREER") } }
 
     private suspend fun closeDialog() {
         click(CLOSE_X, CLOSE_Y)
