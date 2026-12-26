@@ -36,19 +36,21 @@ object DlsShopStore {
         return DLS_PLAYERS.filter { it.id in ids }
     }
 
-    fun getBoughtIds(context: Context): Set<String> =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getStringSet(KEY_BOUGHT, emptySet()).orEmpty().toSet()
+    /** A player bought by the shop, with the price paid and the time of purchase (epoch ms). */
+    data class Bought(val player: DlsPlayer, val price: Int, val timeMs: Long)
 
-    fun getBought(context: Context): List<DlsPlayer> {
-        val ids = getBoughtIds(context)
-        return DLS_PLAYERS.filter { it.id in ids }
-    }
+    fun getBought(context: Context): List<Bought> =
+        rawBought(context).mapNotNull { entry ->
+            val parts = entry.split('#')
+            val player = DLS_PLAYERS.firstOrNull { it.id == parts.getOrNull(0) } ?: return@mapNotNull null
+            Bought(player, parts.getOrNull(1)?.toIntOrNull() ?: 0, parts.getOrNull(2)?.toLongOrNull() ?: 0L)
+        }.sortedByDescending { it.timeMs }
 
     /** Moves a player from the wanted list to the bought list, so the shop never searches for him again. */
-    fun markBought(context: Context, player: DlsPlayer) {
+    fun markBought(context: Context, player: DlsPlayer, price: Int) {
         val wanted = getWantedIds(context) - player.id
-        val bought = getBoughtIds(context) + player.id
+        val bought = rawBought(context).filterNot { it.startsWith("${player.id}#") }.toSet() +
+            "${player.id}#$price#${System.currentTimeMillis()}"
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putStringSet(KEY_WANTED, wanted)
             .putStringSet(KEY_BOUGHT, bought)
@@ -57,10 +59,15 @@ object DlsShopStore {
 
     /** Removes a player from the bought list, so he can be searched for again. */
     fun clearBought(context: Context, player: DlsPlayer) {
+        val bought = rawBought(context).filterNot { it.startsWith("${player.id}#") }.toSet()
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putStringSet(KEY_BOUGHT, getBoughtIds(context) - player.id)
+            .putStringSet(KEY_BOUGHT, bought)
             .apply()
     }
+
+    private fun rawBought(context: Context): Set<String> =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getStringSet(KEY_BOUGHT, emptySet()).orEmpty().toSet()
 }
 
 val DLS_PLAYERS: List<DlsPlayer> = listOf(

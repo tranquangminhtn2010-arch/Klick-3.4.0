@@ -52,6 +52,7 @@ internal class PlayerShopper(
     private var lobbyAttempts = 0
     private var lobbySeenMs = 0L
     private var coins = 0
+    private var targetPrice = 0
     private var target: DlsPlayer? = null
 
     fun onMatchFinished() {
@@ -124,6 +125,7 @@ internal class PlayerShopper(
                     val y = buyNow.box.centerY()
                     val price = readNumber(frame, RectF(x - 0.022f, y - 0.070f, x + 0.050f, y - 0.018f))
                     if (price != null && price <= coins) {
+                        targetPrice = price
                         click(x, y)
                         toast("Đã bấm mua ${wanted.name} (${wanted.rating}) giá $price")
                         goTo(Step.AFTER_BUY)
@@ -142,7 +144,7 @@ internal class PlayerShopper(
                 if (bought != null) {
                     val after = readCoins(frame)
                     if (after != null && after < coins) {
-                        DlsShopStore.markBought(appContext, bought)
+                        DlsShopStore.markBought(appContext, bought, targetPrice)
                         toast("Đã mua ${bought.name}")
                         target = null
                     }
